@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울 무인 샐러드 카페 상권 분석</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #F3F9EA;
+    --surface: #FFFFFF;
+    --ink: #12351F;
+    --ink-2: #4F6B58;
+    --grid: #E3EED8;
+    --axis: #B7C8AE;
+    --rule: #CFE0C0;
+    --accent: #2A7D37;
+    --accent-ink: #FFFFFF;
+    --best: #E8F5D2;
+    --lime: #D4EA5A;
+    --hero-ink: #12351F;
+    --tomato: #E8452E;
+    --lemon: #FFD84D;
+    --leaf: #2A7D37;
+    --leaf-2: #6DB33F;
+    --display: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17;
+    --s1i: #fff; --s2i: #fff; --s3i: #fff; --s4i: #0b0b0b; --s5i: #fff; --s6i: #fff;
+    --dot-off: #8B958F;
+    --font: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0F1A12; --surface: #16241A; --ink: #EAF4E4; --ink-2: #9DB8A3; --grid: #243528; --axis: #3A5040; --rule: #2C4032;
+      --accent: #8ED46A; --accent-ink: #0C1A10; --best: #22381F; --lime: #1F3A22; --hero-ink: #EAF4E4; --leaf: #5FA83F; --leaf-2: #8ED46A; --tomato: #F0614B; --lemon: #F2C94C;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23;
+      --s1i: #fff; --s2i: #fff; --s3i: #fff; --s4i: #0b0b0b; --s5i: #fff; --s6i: #fff; --dot-off: #6F7B74;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.6; }
+  a { color: var(--accent); }
+  .num { font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 36px 0 8px; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 26px; margin: 0 0 4px; letter-spacing: 0; color: var(--ink); }
+  .lead { color: var(--ink-2); margin: 0 0 16px; font-size: 14px; max-width: 70ch; }
+  .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 20px; }
+
+  /* 머리글 */
+  .hero { position: relative; overflow: hidden; background: var(--lime); color: var(--hero-ink); padding: 40px 0 34px; }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero h1 { font-family: var(--display); font-weight: 400; font-size: 46px; line-height: 1.15; margin: 0 0 12px; letter-spacing: 0; max-width: 16em; }
+  .hero p { margin: 0; color: var(--hero-ink); opacity: .85; max-width: 62ch; }
+  .leaves { position: absolute; right: -30px; top: -20px; width: 420px; height: 300px; z-index: 0; pointer-events: none; }
+  .picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+  .pick { display: grid; grid-template-columns: 64px 1fr; gap: 4px 14px; align-items: center; background: var(--surface); color: var(--ink); border-radius: 40px 20px 20px 40px; padding: 14px 20px 14px 14px; box-shadow: 0 2px 0 rgba(18,53,31,.18); }
+  .badge { grid-row: 1 / span 3; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 30px; color: #fff; background: var(--leaf); animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+  .badge.b1 { background: var(--tomato); animation-delay: .05s; }
+  .badge.b2 { background: var(--lemon); color: #12351F; animation-delay: .18s; }
+  .badge.b3 { background: var(--leaf); animation-delay: .3s; }
+  @keyframes pop { from { transform: scale(.2) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+  .pick .nm { font-family: var(--display); font-size: 24px; line-height: 1.2; letter-spacing: 0; }
+  .pick .sc { font-size: 15px; font-weight: 700; color: var(--accent); line-height: 1.3; }
+  .pick .sc small { font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-left: 3px; }
+  .pick .ds { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+
+  /* 가중치 */
+  .weights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 28px; padding: 16px 20px; }
+  .w label { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; }
+  .w label span { font-weight: 400; color: var(--ink-2); }
+  .w input[type=range] { width: 100%; accent-color: var(--leaf); }
+  .w small { display: block; color: var(--ink-2); font-size: 12px; line-height: 1.4; }
+  .wtools { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-2); }
+  button.plain { font: inherit; font-size: 13px; border: 1.5px solid var(--leaf); background: var(--surface); color: var(--leaf); border-radius: 999px; padding: 5px 16px; cursor: pointer; font-weight: 600; }
+  button.plain:hover { background: var(--leaf); color: #fff; }
+  :focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+
+  /* 순위표 */
+  .tablewrap { overflow: auto; max-height: 640px; border-radius: 20px; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+  th { position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 2px solid var(--leaf); font-weight: 600; font-size: 12.5px; color: var(--ink-2); }
+  th button { font: inherit; color: inherit; font-weight: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+  th button:hover { color: var(--ink); }
+  th.sorted { color: var(--ink); }
+  td:nth-child(1), th:nth-child(1) { text-align: center; width: 54px; }
+  td:nth-child(2), th:nth-child(2) { text-align: left; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover td { background: var(--best); }
+  tbody tr.sel td { background: var(--best); box-shadow: inset 0 -1px 0 var(--accent); }
+  .rankno { display: inline-block; min-width: 26px; padding: 1px 0; border-radius: 13px; font-weight: 700; font-size: 12.5px; background: var(--page); }
+  tr.top .rankno { background: var(--lime); color: #12351F; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) tr.top .rankno { background: var(--leaf); color: #fff; } }
+  .bar { display: inline-block; vertical-align: middle; height: 8px; background: var(--leaf-2); border-radius: 0 4px 4px 0; margin-right: 8px; }
+  .sub { color: var(--ink-2); font-size: 12px; }
+  .yes { font-weight: 700; }
+  .none { color: var(--accent); font-weight: 700; }
+
+  /* 지도 + 상세 */
+  .mapgrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
+  #map { height: 560px; border-radius: 20px; border: 1px solid var(--rule); }
+  .detail { padding: 16px 18px; max-height: 560px; overflow: auto; }
+  .detail h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; }
+  .detail .meta { color: var(--ink-2); font-size: 13px; margin-bottom: 10px; }
+  .kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 10px 0 14px; }
+  .kv div { border-top: 1px solid var(--grid); padding-top: 5px; }
+  .kv b { display: block; font-size: 18px; letter-spacing: -0.01em; }
+  .kv span { color: var(--ink-2); font-size: 12px; }
+  .detail h4 { margin: 14px 0 6px; font-size: 14px; }
+  .comp { display: grid; grid-template-columns: 112px 1fr 34px; gap: 8px; align-items: center; font-size: 12.5px; margin: 3px 0; }
+  .comp .track { height: 8px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+  .comp .track i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+  ul.rivals { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  ul.rivals li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--grid); }
+  ul.rivals li a { color: var(--ink); text-decoration: none; }
+  ul.rivals li a:hover { text-decoration: underline; }
+  .tagm { display: inline-block; margin-left: 6px; padding: 0 7px; font-size: 11px; font-weight: 700; border-radius: 9px; background: var(--tomato); color: #fff; }
+  .mk { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 12px var(--font); color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); cursor: pointer; }
+  .mk.top { background: var(--leaf); } .mk.rest { background: var(--dot-off); }
+  .mk.on { width: 38px; height: 38px; font-size: 14px; background: var(--tomato); color: #fff; border-color: #fff; }
+
+  /* 차트 */
+  .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .chart { padding: 16px 18px 12px; }
+  .chart h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 19px; }
+  .chart p { margin: 2px 0 8px; color: var(--ink-2); font-size: 12.5px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-2); margin: 6px 0 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  svg text { font-family: var(--font); fill: var(--ink-2); font-size: 11.5px; }
+  svg text.strong { fill: var(--ink); font-weight: 600; }
+  svg text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+  .chead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1.5px solid var(--leaf); border-radius: 999px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 12.5px; font-weight: 600; background: var(--surface); color: var(--leaf); border: 0; padding: 4px 14px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--leaf); color: #fff; }
+  .ec { width: 100%; }
+  .wide { margin-top: 16px; }
+  .tray { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 10px; font-size: 13px; color: var(--ink-2); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; border-radius: 999px; border: 1.5px solid var(--c); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 13px; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); display: inline-block; }
+  .chip button { font: inherit; border: 0; background: var(--grid); color: var(--ink); width: 20px; height: 20px; border-radius: 50%; cursor: pointer; line-height: 18px; padding: 0; }
+  .cmpgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+  table.cmp { width: 100%; font-size: 13px; }
+  table.cmp th, table.cmp td { text-align: right; padding: 7px 8px; position: static; border-bottom: 1px solid var(--grid); white-space: normal; }
+  table.cmp thead th { border-bottom: 2px solid var(--leaf); color: var(--ink); font-size: 12.5px; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; color: var(--ink-2); width: 34%; }
+  table.cmp td.best { background: var(--best); font-weight: 700; }
+  table.cmp .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+  .cbtn { font: inherit; font-size: 12px; font-weight: 600; border: 1.5px solid var(--leaf); background: var(--surface); color: var(--leaf); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+  .cbtn[aria-pressed="true"] { background: var(--leaf); color: #fff; }
+  .cbtn:disabled { opacity: .4; cursor: not-allowed; }
+  #tip { position: fixed; z-index: 100; pointer-events: none; background: var(--ink); color: var(--surface); padding: 6px 10px; border-radius: 6px; font-size: 12.5px; line-height: 1.45; display: none; max-width: 260px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+
+  .notes { padding: 18px 22px; font-size: 13.5px; }
+  .notes h3 { margin: 0 0 6px; font-family: var(--display); font-weight: 400; font-size: 18px; }
+  .notes ul { margin: 0 0 12px; padding-left: 20px; }
+  .notes li { margin: 3px 0; }
+  footer { padding: 28px 0 48px; color: var(--ink-2); font-size: 12.5px; }
+  #err { display: none; margin: 16px 0; padding: 12px 16px; background: #A33A2B; color: #fff; border-radius: 8px; white-space: pre-wrap; }
+
+  @media (max-width: 980px) {
+    .picks, .weights, .charts, .mapgrid { grid-template-columns: 1fr; }
+    #map { height: 420px; }
+    .hero h1 { font-size: 30px; }
+    .leaves { display: none; }
+    .cmpgrid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .badge { animation: none; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <svg class="leaves" viewBox="0 0 420 300" aria-hidden="true">
+    <g fill="#2A7D37"><path d="M300 40 C380 40 420 100 410 180 C330 190 280 140 300 40Z"/><path d="M200 120 C270 90 340 120 350 200 C280 220 210 190 200 120Z" fill="#6DB33F"/><path d="M330 170 C390 190 410 250 370 300 C320 280 300 220 330 170Z" fill="#8FCB4A"/></g>
+    <g stroke="#D4EA5A" stroke-width="3" stroke-linecap="round" fill="none"><path d="M308 52 C350 90 385 130 404 176"/><path d="M208 126 C262 140 310 168 342 198"/><path d="M334 180 C352 215 364 250 370 290"/></g>
+    <circle cx="150" cy="70" r="26" fill="#E8452E"/><circle cx="142" cy="62" r="7" fill="#fff" opacity=".45"/>
+    <circle cx="240" cy="250" r="30" fill="#FFD84D"/><circle cx="240" cy="250" r="22" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M240 228V272M218 250H262M224 234L256 266M256 234L224 266" stroke="#fff" stroke-width="2" opacity=".6"/>
+  </svg>
+  <div class="wrap">
+    <h1>서울 무인 샐러드 카페, 어디에 열면 좋을까</h1>
+    <p id="heroSub">데이터를 불러오는 중…</p>
+    <div class="picks" id="picks"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="err" role="alert"></div>
+
+  <section aria-labelledby="h-weights">
+    <h2 id="h-weights">순위 기준</h2>
+    <p class="lead">아래 비중을 바꾸면 순위표, 지도, 차트가 바로 다시 계산됩니다. 점수는 조사한 지역끼리의 상대 순위(백분위)이며, 절대적인 매출 예측이 아닙니다.</p>
+    <div class="panel weights" id="weights"></div>
+  </section>
+
+  <section aria-labelledby="h-rank">
+    <h2 id="h-rank">상권 순위표</h2>
+    <p class="lead" id="rankLead"></p>
+    <div class="panel tablewrap"><table id="rank"></table></div>
+  </section>
+
+  <section aria-labelledby="h-map">
+    <h2 id="h-map">지도와 반경 500m 동종업</h2>
+    <p class="lead">번호는 현재 순위입니다. 상권을 고르면 반경 500m 원과 그 안의 샐러드 매장(주황 점)이 표시됩니다.</p>
+    <div class="mapgrid">
+      <div id="map" aria-label="상권 지도"></div>
+      <aside class="panel detail" id="detail" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-chart">
+    <h2 id="h-chart">차트로 비교하기</h2>
+    <p class="lead">순위와 점수 구성을 한눈에 보고, 마음에 드는 상권을 최대 3곳까지 골라 나란히 견줘보세요. 막대나 점을 누르면 지도에서 해당 상권을 확인할 수 있습니다.</p>
+    <div class="charts">
+      <div class="panel chart">
+        <div class="chead"><h3>종합점수 순위</h3><div class="seg" id="seg" role="group" aria-label="표시할 상권 수"></div></div>
+        <p>막대가 길수록 종합점수가 높습니다. 진한 막대는 10위 이내입니다.</p><div id="c-rank" class="ec" role="img" aria-label="종합점수 순위 막대 차트"></div>
+      </div>
+      <div class="panel chart">
+        <h3>점수는 무엇으로 이뤄졌나</h3>
+        <p>같은 순서의 막대를 항목별로 쪼갰습니다. 어떤 항목이 점수를 끌어올렸는지 보입니다.</p><div id="c-stack" class="ec" role="img" aria-label="종합점수 구성 누적 막대 차트"></div>
+      </div>
+    </div>
+    <div class="panel chart wide" id="comparePanel">
+      <h3>상권 직접 비교</h3>
+      <div class="tray" id="tray"></div>
+      <div class="cmpgrid"><div id="c-radar" class="ec" role="img" aria-label="선택한 상권의 항목별 백분위 레이더 차트"></div><div id="cmpTable"></div></div>
+    </div>
+    <div class="panel chart wide">
+      <h3>수요는 크고 경쟁은 적은 곳은?</h3>
+      <p>점선은 30곳의 중앙값입니다. 오른쪽 아래 구역일수록 수요지수가 높고 샐러드 매장이 적습니다.</p>
+      <div id="c-scatter" class="ec" role="img" aria-label="수요지수와 샐러드 매장 수 산점도"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-method">
+    <h2 id="h-method">조사 방법과 한계</h2>
+    <div class="panel notes" id="notes"></div>
+  </section>
+</div>
+<footer><div class="wrap" id="foot"></div></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+  // ---------- 설정 ----------
+  const FACTORS = [
+    { key: "health", label: "건강관리 수요층", w: 30, color: 1, how: "반경 500m의 헬스장, 필라테스, 요가 검색 결과 수 합계", pick: (c) => (c.gym || 0) + (c.pilates || 0) + (c.yoga || 0) },
+    { key: "work",   label: "직장인 밀집",     w: 25, color: 2, how: "은행 + 공공기관 수 (사무 밀집의 간접 지표)",             pick: (c) => (c.bank || 0) + (c.public || 0) },
+    { key: "food",   label: "외식 소비 규모",  w: 20, color: 3, how: "음식점 수 (점심 시장의 크기)",                          pick: (c) => c.restaurant || 0 },
+    { key: "access", label: "대중교통 접근성", w: 15, color: 4, how: "반경 500m 지하철역 수",                                  pick: (c) => c.subway || 0 },
+    { key: "study",  label: "학생·수험생",     w: 10, color: 5, how: "학교 + 학원 수",                                         pick: (c) => (c.school || 0) + (c.academy || 0) }
+  ];
+  const RIVAL = { key: "free", label: "경쟁 여유", w: 30, color: 6, how: "반경 500m 샐러드 매장이 적을수록 높음 (100 − 매장 수 백분위)" };
+  const COLOR = (n) => "var(--s" + n + ")";
+
+  function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function fail(msg) { const e = document.getElementById("err"); e.style.display = "block"; e.textContent = msg; }
+  const fmt = (n) => n == null ? "확인 불가" : Number(n).toLocaleString();
+  const f1 = (n) => n == null ? "확인 불가" : n.toFixed(1);
+
+  let DATA = null, AREAS = [], ranked = [], selected = null, sortKey = "score", sortDir = -1, mapApi = null;
+  const W = {}; // 현재 비중
+
+  // 백분위(동점은 평균 순위)
+  function percentiles(values) {
+    const n = values.length;
+    return values.map((v) => {
+      let lt = 0, eq = 0;
+      values.forEach((u) => { if (u < v) lt++; else if (u === v) eq++; });
+      return n > 1 ? ((lt + (eq - 1) / 2) / (n - 1)) * 100 : 50;
+    });
+  }
+
+  function compute() {
+    const sumDemand = FACTORS.reduce((s, f) => s + W[f.key], 0) || 1;
+    const wc = W.free; // 0~100: 종합점수에서 경쟁 여유가 차지하는 비중
+    const P = {};
+    FACTORS.forEach((f) => { P[f.key] = percentiles(AREAS.map((a) => f.pick(a.counts))); });
+    const rival = percentiles(AREAS.map((a) => a.salad.length));
+    AREAS.forEach((a, i) => {
+      a.pct = {}; FACTORS.forEach((f) => { a.pct[f.key] = P[f.key][i]; });
+      a.pct.free = 100 - rival[i];
+      a.demand = FACTORS.reduce((s, f) => s + a.pct[f.key] * W[f.key], 0) / sumDemand;
+      a.parts = {};
+      FACTORS.forEach((f) => { a.parts[f.key] = a.pct[f.key] * (W[f.key] / sumDemand) * (1 - wc / 100); });
+      a.parts.free = a.pct.free * (wc / 100);
+      a.score = FACTORS.reduce((s, f) => s + a.parts[f.key], 0) + a.parts.free;
+      a.rivals = a.salad.length;
+      a.unmanned = a.salad.filter((s) => /무인/.test(s.name)).length;
+      a.health = FACTORS[0].pick(a.counts);
+    });
+    const order = [...AREAS].sort((x, y) => y.score - x.score || x.rivals - y.rivals);
+    order.forEach((a, i) => { a.rank = i + 1; });
+    ranked = order;
+  }
+
+  // ---------- 화면 ----------
+  let picksShown = false;
+  function renderPicks() {
+    const box = document.getElementById("picks"); box.textContent = "";
+    ranked.slice(0, 3).forEach((a) => {
+      const d = el("div", "pick");
+      const bg = el("div", "badge b" + a.rank, String(a.rank)); if (picksShown) bg.style.animation = "none"; d.appendChild(bg);
+      d.appendChild(el("div", "nm", a.name));
+      const sc = el("div", "sc num", f1(a.score)); sc.appendChild(el("small", "", "점"));
+      d.appendChild(sc);
+      const top = FACTORS.map((f) => ({ f, v: a.pct[f.key] })).sort((x, y) => y.v - x.v)[0];
+      d.appendChild(el("div", "ds", "반경 500m 샐러드 매장 " + a.rivals + "곳. 가장 강한 항목은 " + top.f.label + " (상위 " + Math.max(1, Math.round(100 - top.v)) + "% 안)."));
+      box.appendChild(d);
+    });
+    picksShown = true;
+  }
+
+  function renderWeights() {
+    const box = document.getElementById("weights"); box.textContent = "";
+    [...FACTORS, RIVAL].forEach((f) => {
+      const w = el("div", "w");
+      const lab = el("label"); const t = el("b", "", f.label); const val = el("span", "num", W[f.key] + (f.key === "free" ? "%" : ""));
+      lab.append(t, val);
+      const inp = el("input"); inp.type = "range"; inp.min = 0; inp.max = f.key === "free" ? 80 : 50; inp.step = 5; inp.value = W[f.key]; inp.id = "w-" + f.key;
+      lab.htmlFor = inp.id;
+      inp.addEventListener("input", () => { W[f.key] = Number(inp.value); val.textContent = inp.value + (f.key === "free" ? "%" : ""); refresh(); });
+      w.append(lab, inp, el("small", "", f.how));
+      box.appendChild(w);
+    });
+    const tools = el("div", "wtools");
+    const rb = el("button", "plain", "기본값으로"); rb.type = "button";
+    rb.addEventListener("click", () => { resetWeights(); renderWeights(); refresh(); });
+    tools.append(rb, el("span", "", "수요 항목 다섯 개는 서로의 비율만 쓰이고, 마지막 항목은 종합점수에서 경쟁 여유가 차지하는 비중입니다."));
+    box.appendChild(tools);
+  }
+  function resetWeights() { FACTORS.forEach((f) => { W[f.key] = f.w; }); W.free = RIVAL.w; }
+
+  const COLS = [
+    { k: "rank", t: "순위", get: (a) => a.rank },
+    { k: "name", t: "상권", get: (a) => a.name },
+    { k: "score", t: "종합점수", get: (a) => a.score },
+    { k: "demand", t: "수요지수", get: (a) => a.demand },
+    { k: "rivals", t: "샐러드 매장 (500m)", get: (a) => a.rivals },
+    { k: "unmanned", t: "이름에 '무인'", get: (a) => a.unmanned },
+    { k: "health", t: "헬스·필라테스·요가", get: (a) => a.health },
+    { k: "restaurant", t: "음식점", get: (a) => a.counts.restaurant },
+    { k: "work", t: "은행·공공기관", get: (a) => FACTORS[1].pick(a.counts) },
+    { k: "study", t: "학교·학원", get: (a) => FACTORS[4].pick(a.counts) },
+    { k: "subway", t: "지하철역", get: (a) => a.counts.subway }
+  ];
+
+  function renderTable() {
+    const tbl = document.getElementById("rank"); tbl.textContent = "";
+    const col = COLS.find((c) => c.k === sortKey) || COLS[0];
+    const rows = [...ranked].sort((x, y) => {
+      const a = col.get(x), b = col.get(y);
+      const r = typeof a === "string" ? a.localeCompare(b, "ko") : a - b;
+      return r * sortDir || x.rank - y.rank;
+    });
+    const thead = el("thead"), hr = el("tr");
+    COLS.forEach((c) => {
+      const th = el("th"); th.scope = "col"; if (c.k === sortKey) { th.classList.add("sorted"); th.setAttribute("aria-sort", sortDir > 0 ? "ascending" : "descending"); }
+      const b = el("button", "", c.t + (c.k === sortKey ? (sortDir > 0 ? " ▲" : " ▼") : "")); b.type = "button";
+      b.addEventListener("click", () => { if (sortKey === c.k) sortDir = -sortDir; else { sortKey = c.k; sortDir = (c.k === "rank" || c.k === "name" || c.k === "rivals") ? 1 : -1; } renderTable(); });
+      th.appendChild(b); hr.appendChild(th);
+    });
+    const thc = el("th", "", "비교"); thc.scope = "col"; hr.appendChild(thc);
+    thead.appendChild(hr); tbl.appendChild(thead);
+    const maxScore = Math.max(...ranked.map((a) => a.score)) || 1;
+    const tb = el("tbody");
+    rows.forEach((a) => {
+      const tr = el("tr", (a.rank <= 3 ? "top " : "") + (selected === a ? "sel" : "")); tr.tabIndex = 0;
+      tr.addEventListener("click", () => select(a, true));
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(a, true); } });
+      const td = (child, cls) => { const c = el("td", cls || "num"); if (typeof child === "string") c.textContent = child; else c.appendChild(child); tr.appendChild(c); return c; };
+      td(el("span", "rankno", String(a.rank)));
+      const n = td(a.name, ""); n.appendChild(el("div", "sub", a.address));
+      const sc = el("span"); const bar = el("i", "bar"); bar.style.width = (a.score / maxScore * 54) + "px"; sc.append(bar, document.createTextNode(f1(a.score))); td(sc);
+      td(f1(a.demand));
+      const rv = td(a.rivals === 0 ? "없음" : a.rivals + "곳"); if (a.rivals === 0) rv.classList.add("none");
+      td(a.unmanned ? a.unmanned + "곳" : "0");
+      td(fmt(a.health)); td(fmt(a.counts.restaurant)); td(fmt(FACTORS[1].pick(a.counts))); td(fmt(FACTORS[4].pick(a.counts))); td(fmt(a.counts.subway));
+      const on = cmp.includes(a), full = cmp.length >= 3 && !on;
+      const cb = el("button", "cbtn", on ? "비교 중" : "+ 비교"); cb.type = "button"; cb.setAttribute("aria-pressed", String(on)); cb.disabled = full; if (full) cb.title = "비교는 최대 3곳까지입니다";
+      cb.addEventListener("click", (e) => { e.stopPropagation(); toggleCompare(a); });
+      td(cb);
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+  }
+
+  function renderDetail() {
+    const box = document.getElementById("detail"); box.textContent = "";
+    const a = selected;
+    if (!a) { box.appendChild(el("p", "lead", "지도의 번호나 순위표의 행을 선택하면 상세가 여기에 표시됩니다.")); return; }
+    box.appendChild(el("h3", "", a.rank + "위 " + a.name));
+    box.appendChild(el("div", "meta", a.address));
+    const kv = el("div", "kv");
+    const add = (v, l) => { const d = el("div"); d.append(el("b", "num", v), el("span", "", l)); kv.appendChild(d); };
+    add(f1(a.score) + "점", "종합점수");
+    add(f1(a.demand) + "점", "수요지수");
+    add(a.rivals === 0 ? "없음" : a.rivals + "곳", "반경 500m 샐러드 매장");
+    add(a.unmanned + "곳", "이름에 '무인'이 들어간 매장");
+    box.appendChild(kv);
+    { const on = cmp.includes(a), full = cmp.length >= 3 && !on; const cb = el("button", "cbtn", on ? "비교 중 (누르면 빼기)" : "비교에 추가"); cb.type = "button"; cb.setAttribute("aria-pressed", String(on)); cb.disabled = full; if (full) cb.title = "비교는 최대 3곳까지입니다"; cb.addEventListener("click", () => toggleCompare(a)); box.appendChild(cb); }
+    box.appendChild(el("h4", "", "수요 항목별 위치 (30곳 중 백분위)"));
+    [...FACTORS, RIVAL].forEach((f) => {
+      const r = el("div", "comp");
+      r.appendChild(el("span", "", f.label));
+      const tr = el("div", "track"), i = el("i"); i.style.width = a.pct[f.key] + "%"; i.style.background = COLOR(f.color); tr.appendChild(i);
+      r.append(tr, el("span", "num", String(Math.round(a.pct[f.key]))));
+      box.appendChild(r);
+    });
+    box.appendChild(el("h4", "", "반경 500m 샐러드 매장 " + (a.rivals ? a.rivals + "곳" : "")));
+    if (!a.rivals) { box.appendChild(el("p", "lead", "조회된 샐러드 매장이 없습니다.")); }
+    else {
+      const ul = el("ul", "rivals");
+      a.salad.forEach((s) => {
+        const li = el("li"); const l = el("a"); l.href = s.url; l.target = "_blank"; l.rel = "noopener"; l.textContent = s.name;
+        if (/무인/.test(s.name)) l.appendChild(el("span", "tagm", "무인"));
+        li.append(l, el("span", "num sub", s.distance + "m"));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    if (a.saladCapped) box.appendChild(el("p", "sub", "검색 결과가 한도(45건)에 닿아 일부 매장이 빠졌을 수 있습니다."));
+  }
+
+  // ---------- 차트 (ECharts) ----------
+  const ECH = {}; let topN = 10; const cmp = [];
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const FONT = 'Pretendard Variable, Pretendard, system-ui, "Malgun Gothic", sans-serif';
+  const shortName = (a) => a.name.replace(/역.*/, "역");
+  function chart(id) { if (!ECH[id]) ECH[id] = echarts.init(document.getElementById(id), null, { renderer: "svg" }); return ECH[id]; }
+  function slotColor(a) { return css("--s" + a.slot); }
+  function alpha(hex, op) { return { color: hex, opacity: op }; }
+
+  function toggleCompare(a) {
+    const i = cmp.indexOf(a);
+    if (i >= 0) { cmp.splice(i, 1); a.slot = null; }
+    else if (cmp.length < 3) { const used = cmp.map((x) => x.slot); a.slot = [1, 2, 3].find((n) => !used.includes(n)); cmp.push(a); }
+    renderTable(); renderDetail(); renderCharts();
+  }
+
+  function renderSeg() {
+    const seg = document.getElementById("seg"); seg.textContent = "";
+    [10, 20, 30].forEach((n) => {
+      const b = el("button", "", n === 30 ? "전체" : "상위 " + n); b.type = "button"; b.setAttribute("aria-pressed", String(topN === n));
+      b.addEventListener("click", () => { topN = n; renderCharts(); });
+      seg.appendChild(b);
+    });
+  }
+
+  function axisCommon() {
+    return { axisLine: { lineStyle: { color: css("--axis") } }, axisTick: { show: false }, axisLabel: { color: css("--ink-2"), fontFamily: FONT, fontSize: 12 }, splitLine: { lineStyle: { color: css("--grid") } } };
+  }
+  const tipStyle = () => ({ backgroundColor: css("--ink"), borderWidth: 0, textStyle: { color: css("--surface"), fontFamily: FONT, fontSize: 12.5 }, extraCssText: "border-radius:8px;" });
+
+  function renderCharts() {
+    renderSeg();
+    if (typeof echarts === "undefined") {
+      ["c-rank", "c-stack", "c-radar", "c-scatter"].forEach((id) => { const h = document.getElementById(id); h.textContent = "차트 라이브러리(ECharts)를 불러오지 못했습니다. 네트워크 연결을 확인하세요."; h.style.height = "auto"; });
+      return;
+    }
+    const list = ranked.slice(0, topN), rowH = 27, H = list.length * rowH + 74;
+    ["c-rank", "c-stack"].forEach((id) => { document.getElementById(id).style.height = H + "px"; chart(id).resize(); });
+    const names = list.map((a) => a.rank + "위 " + shortName(a));
+    const maxScore = Math.max(...ranked.map((a) => a.score), 1);
+
+    // 순위 막대
+    const rankColor = (a) => a.slot ? slotColor(a) : css("--s1");
+    chart("c-rank").setOption({
+      animationDuration: 300, textStyle: { fontFamily: FONT },
+      grid: { left: 96, right: 44, top: 36, bottom: 6 },
+      tooltip: { trigger: "item", ...tipStyle(), formatter: (p) => { const a = list[p.dataIndex]; return "<b>" + a.rank + "위 " + a.name + "</b><br>종합점수 " + f1(a.score) + "<br>수요지수 " + f1(a.demand) + "<br>샐러드 매장 " + a.rivals + "곳"; } },
+      xAxis: { type: "value", max: Math.ceil(maxScore / 10) * 10, position: "top", ...axisCommon(), axisLine: { show: false } },
+      yAxis: { type: "category", inverse: true, data: names, ...axisCommon(), axisLabel: { color: css("--ink"), fontFamily: FONT, fontWeight: 600, fontSize: 12.5 }, splitLine: { show: false } },
+      series: [{
+        type: "bar", barWidth: 17, cursor: "pointer",
+        data: list.map((a) => ({ value: +a.score.toFixed(1), itemStyle: { color: rankColor(a), opacity: a.rank <= 10 || a.slot ? 1 : 0.5, borderRadius: [0, 4, 4, 0], borderColor: a === selected ? css("--ink") : "transparent", borderWidth: a === selected ? 2 : 0 } })),
+        label: { show: true, position: "right", color: css("--ink"), fontFamily: FONT, fontWeight: 600, fontSize: 12 }
+      }]
+    }, true);
+    chart("c-rank").off("click"); chart("c-rank").on("click", (p) => select(list[p.dataIndex], true, true));
+
+    // 점수 구성 누적 막대
+    const meta = [...FACTORS, RIVAL], keys = [...FACTORS.map((f) => f.key), "free"];
+    chart("c-stack").setOption({
+      animationDuration: 300, textStyle: { fontFamily: FONT },
+      grid: { left: 96, right: 20, top: 36, bottom: 6 },
+      legend: { top: 0, left: 0, itemWidth: 10, itemHeight: 10, itemGap: 12, textStyle: { color: css("--ink-2"), fontFamily: FONT, fontSize: 12 }, selectedMode: false },
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: "rgba(120,140,120,.12)" } }, ...tipStyle(), formatter: (ps) => {
+        const a = list[ps[0].dataIndex]; let h = "<b>" + a.rank + "위 " + a.name + "</b>  " + f1(a.score) + "점";
+        ps.forEach((p) => { h += "<br>" + p.marker + p.seriesName + " " + p.value.toFixed(1); }); return h; } },
+      xAxis: { type: "value", position: "top", ...axisCommon(), axisLine: { show: false } },
+      yAxis: { type: "category", inverse: true, data: names, ...axisCommon(), axisLabel: { color: css("--ink"), fontFamily: FONT, fontWeight: 600, fontSize: 12.5 }, splitLine: { show: false } },
+      series: meta.map((f, i) => ({
+        name: f.label, type: "bar", stack: "score", barWidth: 17, cursor: "pointer",
+        itemStyle: { color: css("--s" + f.color), borderColor: css("--surface"), borderWidth: 1.5, borderRadius: i === meta.length - 1 ? [0, 4, 4, 0] : 0 },
+        emphasis: { focus: "series" },
+        data: list.map((a) => +a.parts[keys[i]].toFixed(2))
+      }))
+    }, true);
+    chart("c-stack").off("click"); chart("c-stack").on("click", (p) => select(list[p.dataIndex], true, true));
+
+    renderCompare();
+    renderScatter();
+  }
+
+  function renderCompare() {
+    const list = cmp.length ? cmp : ranked.slice(0, 3);
+    const slotOf = (a, i) => a.slot || i + 1;
+    const tray = document.getElementById("tray"); tray.textContent = "";
+    if (!cmp.length) tray.appendChild(el("span", "", "비교할 상권을 순위표나 상세에서 '비교' 버튼으로 최대 3곳 고르세요. 지금은 1~3위를 보여줍니다."));
+    cmp.forEach((a) => {
+      const c = el("span", "chip"); c.style.setProperty("--c", slotColor(a));
+      const b = el("button", "", "×"); b.type = "button"; b.setAttribute("aria-label", a.name + " 비교에서 빼기"); b.addEventListener("click", () => toggleCompare(a));
+      c.append(el("i"), document.createTextNode(a.rank + "위 " + shortName(a)), b); tray.appendChild(c);
+    });
+    if (cmp.length) { const r = el("button", "plain", "모두 지우기"); r.type = "button"; r.addEventListener("click", () => { cmp.splice(0).forEach((a) => { a.slot = null; }); renderTable(); renderDetail(); renderCharts(); }); tray.appendChild(r); }
+
+    // 레이더: 항목별 백분위
+    const inds = [...FACTORS, RIVAL];
+    chart("c-radar").getDom().style.height = "380px"; chart("c-radar").resize();
+    chart("c-radar").setOption({
+      textStyle: { fontFamily: FONT }, animationDuration: 300,
+      legend: { bottom: 0, itemWidth: 12, itemHeight: 12, textStyle: { color: css("--ink"), fontFamily: FONT, fontSize: 12.5 } },
+      tooltip: { trigger: "item", ...tipStyle() },
+      radar: { radius: "62%", center: ["50%", "47%"], indicator: inds.map((f) => ({ name: f.label, max: 100 })), splitNumber: 4,
+        axisName: { color: css("--ink"), fontFamily: FONT, fontSize: 12.5, fontWeight: 600 },
+        splitLine: { lineStyle: { color: css("--axis") } }, splitArea: { show: false }, axisLine: { lineStyle: { color: css("--axis") } } },
+      series: [{ type: "radar", symbolSize: 6, data: list.map((a, i) => {
+        const col = css("--s" + slotOf(a, i));
+        return { name: a.rank + "위 " + shortName(a), value: inds.map((f) => Math.round(a.pct[f.key])), lineStyle: { color: col, width: 2.5 }, itemStyle: { color: col, borderColor: css("--surface"), borderWidth: 2 }, areaStyle: { color: col, opacity: 0.12 } };
+      }) }]
+    }, true);
+
+    // 비교표
+    const box = document.getElementById("cmpTable"); box.textContent = "";
+    const rows = [
+      ["종합점수", (a) => a.score, f1, "max"], ["수요지수", (a) => a.demand, f1, "max"],
+      ["반경 500m 샐러드 매장", (a) => a.rivals, (v) => v + "곳", "min"],
+      ["헬스·필라테스·요가", (a) => a.health, fmt, "max"], ["음식점", (a) => a.counts.restaurant, fmt, "max"],
+      ["은행·공공기관", (a) => FACTORS[1].pick(a.counts), fmt, "max"], ["학교·학원", (a) => FACTORS[4].pick(a.counts), fmt, "max"],
+      ["지하철역", (a) => a.counts.subway, fmt, "max"]
+    ];
+    const t = el("table", "cmp"), thead = el("thead"), hr = el("tr");
+    hr.appendChild(el("th", "", "항목"));
+    list.forEach((a, i) => { const th = el("th"); const d = el("span", "dot"); d.style.background = css("--s" + slotOf(a, i)); th.append(d, document.createTextNode(shortName(a))); hr.appendChild(th); });
+    thead.appendChild(hr); t.appendChild(thead);
+    const tb = el("tbody");
+    rows.forEach(([label, get, fm, mode]) => {
+      const tr = el("tr"); tr.appendChild(el("td", "", label));
+      const vals = list.map(get), target = mode === "max" ? Math.max(...vals) : Math.min(...vals);
+      const allSame = vals.every((v) => v === vals[0]);
+      vals.forEach((v) => { tr.appendChild(el("td", "num" + (!allSame && v === target ? " best" : ""), fm(v))); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); box.appendChild(t);
+    box.appendChild(el("p", "sub", "초록 칸은 고른 상권 중 가장 좋은 값입니다 (샐러드 매장은 적을수록 좋은 쪽). 레이더는 30곳 안에서의 백분위(0~100)입니다."));
+  }
+
+  function renderScatter() {
+    const host = document.getElementById("c-scatter"); host.style.height = "460px"; chart("c-scatter").resize();
+    const med = (arr) => { const v = [...arr].sort((x, y) => x - y), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+    const mx = med(AREAS.map((a) => a.demand)), my = med(AREAS.map((a) => a.rivals));
+    const top5 = new Set(ranked.slice(0, 5));
+    const data = AREAS.map((a) => {
+      const isC = !!a.slot, isS = a === selected, show = top5.has(a) || isC || isS;
+      return { value: [+a.demand.toFixed(1), a.rivals], name: a.name, area: a, symbolSize: isC || isS ? 16 : 11,
+        itemStyle: { color: isC ? slotColor(a) : css("--s1"), opacity: isC || a.rank <= 10 ? 1 : 0.5, borderColor: isS ? css("--ink") : css("--surface"), borderWidth: isS ? 3 : 2 },
+        label: { show, formatter: shortName(a), position: "right", color: css("--ink"), fontFamily: FONT, fontWeight: 600, fontSize: 12, textBorderColor: css("--surface"), textBorderWidth: 3 } };
+    });
+    chart("c-scatter").setOption({
+      textStyle: { fontFamily: FONT }, animationDuration: 300,
+      grid: { left: 56, right: 28, top: 20, bottom: 52 },
+      tooltip: { trigger: "item", ...tipStyle(), formatter: (p) => { const a = p.data.area; return "<b>" + a.rank + "위 " + a.name + "</b><br>수요지수 " + f1(a.demand) + "<br>샐러드 매장 " + a.rivals + "곳<br>종합점수 " + f1(a.score); } },
+      xAxis: { type: "value", min: 0, max: 100, name: "수요지수 (높을수록 수요층이 두터움)", nameLocation: "middle", nameGap: 32, nameTextStyle: { color: css("--ink-2"), fontFamily: FONT, fontSize: 12.5 }, ...axisCommon() },
+      yAxis: { type: "value", min: 0, name: "반경 500m 샐러드 매장 수", nameLocation: "middle", nameGap: 40, nameTextStyle: { color: css("--ink-2"), fontFamily: FONT, fontSize: 12.5 }, minInterval: 1, ...axisCommon() },
+      graphic: [{ type: "text", right: 40, bottom: 66, silent: true, style: { text: "수요 높고 경쟁 적은 구역", fill: css("--accent"), font: "700 13px " + FONT } }],
+      series: [{ type: "scatter", cursor: "pointer", data,
+        markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: css("--axis"), width: 1.5 }, label: { color: css("--ink-2"), fontFamily: FONT, fontSize: 11.5 },
+          data: [{ xAxis: mx, label: { formatter: "수요 중앙값", position: "insideEndTop" } }, { yAxis: my, label: { formatter: "매장 수 중앙값", position: "insideEndTop" } }] } }]
+    }, true);
+    chart("c-scatter").off("click"); chart("c-scatter").on("click", (p) => { if (p.data && p.data.area) select(p.data.area, true, true); });
+  }
+  function renderChart1() { renderCharts(); }
+  function renderChart2() {}
+  window.addEventListener("resize", () => Object.values(ECH).forEach((c) => c.resize()));
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (AREAS.length) { renderCharts(); } });
+
+  // ---------- 지도 ----------
+  function initMap() {
+    const map = new kakao.maps.Map(document.getElementById("map"), { center: new kakao.maps.LatLng(37.5446, 126.9780), level: 8 });
+    const marks = new Map(); let circle = null, rivalMarks = [];
+    const bounds = new kakao.maps.LatLngBounds();
+    const dot = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="6" fill="#f47230" stroke="#fff" stroke-width="2"/></svg>');
+    const dotImg = new kakao.maps.MarkerImage(dot, new kakao.maps.Size(16, 16), { offset: new kakao.maps.Point(8, 8) });
+    AREAS.forEach((a) => {
+      const p = new kakao.maps.LatLng(a.y, a.x); bounds.extend(p);
+      const b = el("button", "mk"); b.type = "button"; b.title = a.name; b.addEventListener("click", () => select(a, false));
+      const ov = new kakao.maps.CustomOverlay({ position: p, content: b, xAnchor: 0.5, yAnchor: 0.5, zIndex: 3 }); ov.setMap(map);
+      marks.set(a, b);
+    });
+    map.setBounds(bounds, 40, 40, 40, 40);
+    mapApi = {
+      refresh() { AREAS.forEach((a) => { const b = marks.get(a); b.textContent = a.rank; b.className = "mk " + (a.rank <= 10 ? "top" : "rest") + (a === selected ? " on" : ""); }); },
+      focus(a, pan) {
+        this.refresh();
+        if (circle) { circle.setMap(null); circle = null; }
+        rivalMarks.forEach((m) => m.setMap(null)); rivalMarks = [];
+        if (!a) { map.setBounds(bounds, 40, 40, 40, 40); return; }
+        const p = new kakao.maps.LatLng(a.y, a.x);
+        circle = new kakao.maps.Circle({ center: p, radius: 500, strokeWeight: 2, strokeColor: "#1F6B4A", strokeOpacity: 0.9, strokeStyle: "dash", fillColor: "#1F6B4A", fillOpacity: 0.1, map });
+        a.salad.forEach((s0) => { const m = new kakao.maps.Marker({ map, position: new kakao.maps.LatLng(s0.y, s0.x), image: dotImg, title: s0.name }); rivalMarks.push(m); });
+        if (pan) { map.setLevel(4); map.panTo(p); }
+      }
+    };
+    mapApi.refresh();
+    if (selected) mapApi.focus(selected, true);
+  }
+
+  // ---------- 흐름 ----------
+  function select(a, pan, noScroll) {
+    selected = (a === selected && !pan) ? null : a;
+    renderTable(); renderDetail(); renderCharts();
+    if (mapApi) mapApi.focus(selected, pan);
+    if (pan && a && !noScroll) document.getElementById("h-map").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function refresh() { compute(); renderPicks(); renderTable(); renderDetail(); renderCharts(); if (mapApi) mapApi.focus(selected, false); document.getElementById("rankLead").textContent = "조사한 " + AREAS.length + "곳을 종합점수 순으로 보여줍니다. 열 제목을 누르면 그 기준으로 정렬하고, 행을 누르면 지도에서 확인합니다."; }
+
+  function renderNotes() {
+    const n = document.getElementById("notes"); n.textContent = "";
+    const h = (t) => n.appendChild(el("h3", "", t));
+    const ul = (items) => { const u = el("ul"); items.forEach((t) => u.appendChild(el("li", "", t))); n.appendChild(u); };
+    h("무엇을 조회했나"); ul([
+      "서울 안의 주요 역세권 " + AREAS.length + "곳을 골라 역 좌표를 기준으로 반경 500m를 조사했습니다. 후보 지역은 제가 임의로 고른 대표 상권이며, 서울 전체를 빠짐없이 훑은 결과가 아닙니다.",
+      "모든 숫자는 카카오 로컬 API에서 조회한 장소 수입니다. 조회 시각 " + new Date(DATA.collectedAt).toLocaleString("ko-KR") + ", 호출 " + fmt(DATA.totalCalls) + "회.",
+      "동종업은 '샐러드', '샐러디' 키워드의 검색 결과 중 카테고리나 가게 이름에 샐러드가 들어간 곳입니다. 포케 가게도 카카오 카테고리가 샐러드면 포함됩니다. 이름에 '무인'이 들어간 곳은 별도로 셌지만, 이름에 드러나지 않는 무인 매장은 알 수 없습니다."
+    ]);
+    h("수요층은 어떻게 가늠했나"); ul(FACTORS.map((f) => f.label + ": " + f.how));
+    n.appendChild(el("p", "", "수요층의 실제 인원(유동인구, 직장인 수, 거주 인구)은 이번에 조회하지 못했습니다. 위 항목은 주변 시설 수로 수요층을 간접 추정한 대리 지표입니다."));
+    h("해석할 때 주의할 점"); ul([
+      "매출, 임대료, 권리금, 유동인구는 이 분석에 들어 있지 않습니다. 실제 입점 전에는 해당 자료와 현장 답사가 필요합니다.",
+      "검색 한도 때문에 시설이 매우 많은 상권은 샐러드 매장이 실제보다 적게 잡혔을 수 있습니다. 해당 상권은 상세 패널에 표시됩니다.",
+      "점수는 조사한 지역끼리의 상대 순위입니다. 비중을 바꾸면 순위가 달라지므로 사업 계획에 맞게 조정해서 보세요."
+    ]);
+  }
+
+  async function start() {
+    try {
+      const res = await fetch("areas.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      DATA = await res.json();
+    } catch (e) { fail("areas.json을 불러오지 못했습니다: " + e.message + "\nhttp://localhost:5500/sangkwon/ 으로 접속했는지 확인하세요."); return; }
+    AREAS = (DATA.areas || []).filter((a) => a.counts && a.salad);
+    if (!AREAS.length) { fail("조사된 상권이 없습니다."); return; }
+    resetWeights();
+    document.getElementById("heroSub").textContent = "서울 주요 역세권 " + AREAS.length + "곳의 반경 500m를 카카오 로컬 데이터로 조사해, 수요층 지표와 동종업(샐러드 매장) 수를 함께 점수로 매겼습니다.";
+    renderWeights(); renderNotes();
+    document.getElementById("foot").textContent = "출처: " + DATA.source + ". 참고용 분석이며 창업 의사결정의 근거가 되는 매출 예측이 아닙니다.";
+    compute(); refresh();
+    if (window.kakao && kakao.maps) kakao.maps.load(initMap);
+  }
+  function fatal(msg) { fail(msg); }
+</script>
+<script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=751c52782b0e9812e69ca9cc85879863&autoload=false"
+        onerror="fatal('카카오 지도 SDK를 불러오지 못했습니다. 앱 키와 허용 도메인(http://localhost:5500)을 확인하세요.')"></script>
+<script>
+  if (window.kakao && kakao.maps) start();
+  else { fatal("카카오 지도 SDK가 로드되지 않았습니다. 앱 키와 Web 플랫폼 도메인에 http://localhost:5500 이 등록돼 있는지 확인하세요."); start(); }
+</script>
+</body>
+</html>

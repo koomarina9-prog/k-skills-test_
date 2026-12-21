@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>샐러드 가게 어디에 열까? 무인 샐러드 카페 상권 분석</title>
+<meta name="description" content="서울 30개 역세권의 반경 500m를 조사해 무인 샐러드 카페 자리를 비교해 보는 상권 분석">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --mint: #D9F2DC;
+    --mint-2: #BFE8C6;
+    --pink: #FFD3DC;
+    --butter: #FFF0A8;
+    --leaf: #3E9B4F;
+    --leaf-dark: #1F5C33;
+    --tomato: #FF7A6B;
+    --ink: #254432;
+    --paper: #FFFFFF;
+    --display: "Jua", "Malgun Gothic", system-ui, sans-serif;
+    --body: "Pretendard Variable", Pretendard, "Malgun Gothic", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--mint); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.65; display: flex; flex-direction: column; overflow-x: hidden; }
+  .wrap { width: min(980px, 100% - 40px); margin: 0 auto; }
+
+  /* 위쪽: 이름표와 캐릭터 */
+  header { padding: 28px 0 0; }
+  .tag { display: inline-block; background: var(--paper); border: 3px solid var(--ink); border-radius: 999px; padding: 4px 16px; font-family: var(--display); font-size: 15px; box-shadow: 3px 3px 0 var(--ink); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: center; padding: 18px 0 30px; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(36px, 6vw, 60px); line-height: 1.15; margin: 14px 0 12px; }
+  h1 span { display: inline-block; background: var(--butter); border: 3px solid var(--ink); border-radius: 18px; padding: 0 14px; transform: rotate(-2deg); box-shadow: 4px 4px 0 var(--ink); }
+  .lead { margin: 0 0 22px; max-width: 34em; }
+  .go { display: inline-flex; align-items: center; gap: 10px; background: var(--tomato); color: #fff; font-family: var(--display); font-size: 22px; text-decoration: none; padding: 12px 28px; border: 3px solid var(--ink); border-radius: 999px; box-shadow: 4px 4px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
+  .go:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .go:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .go:focus-visible, .links a:focus-visible { outline: 4px solid var(--leaf-dark); outline-offset: 3px; }
+
+  .mascot { width: min(380px, 80%); justify-self: center; animation: bob 3.2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-10px) rotate(1.5deg); } }
+  .blink { transform-origin: center; animation: blink 4.5s infinite; }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+
+  /* 가운데: 알아둘 것 */
+  main { flex: 1; background: var(--paper); border-top: 4px solid var(--ink); border-radius: 36px 36px 0 0; padding: 36px 0 28px; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 28px; margin: 0 0 14px; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 34px; padding: 0; list-style: none; }
+  .facts li { border: 3px solid var(--ink); border-radius: 22px; padding: 16px 18px; box-shadow: 4px 4px 0 var(--ink); }
+  .facts li:nth-child(1) { background: var(--pink); }
+  .facts li:nth-child(2) { background: var(--butter); }
+  .facts li:nth-child(3) { background: var(--mint-2); }
+  .facts b { display: block; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.15; }
+  .facts span { font-size: 14.5px; }
+  .look { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; margin: 0 0 30px; padding: 0; list-style: none; }
+  .look li { padding-left: 34px; position: relative; }
+  .look li::before { content: ""; position: absolute; left: 0; top: 5px; width: 22px; height: 22px; border-radius: 50% 50% 50% 4px; background: var(--leaf); border: 2px solid var(--ink); transform: rotate(-20deg); }
+  .look b { font-weight: 700; }
+  .note { background: var(--mint); border: 3px dashed var(--leaf-dark); border-radius: 20px; padding: 14px 18px; font-size: 14.5px; }
+  .note p { margin: 4px 0; }
+
+  footer { background: var(--paper); padding: 6px 0 36px; font-size: 13.5px; color: #4D6A58; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 8px; }
+  .links a { color: var(--leaf-dark); font-weight: 600; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; }
+    .mascot { order: -1; width: 62%; }
+    .facts, .look { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mascot, .blink, .go { animation: none; transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="tag">서울 샐러드 가게 자리 찾기</span>
+    <div class="hero">
+      <div>
+        <h1>무인 샐러드 카페, <span>어디에 열까?</span></h1>
+        <p class="lead">서울 30개 역세권의 반경 500m를 살펴보고, 샐러드를 찾을 만한 사람은 얼마나 있는지, 이미 샐러드 가게가 있는지를 점수로 비교해 봤어요.</p>
+        <a class="go" href="sangkwon/">상권 분석 보러 가기</a>
+      </div>
+      <!-- 샐러드볼 캐릭터 -->
+      <svg class="mascot" viewBox="0 0 320 300" role="img" aria-label="웃는 얼굴의 샐러드 그릇 캐릭터">
+        <ellipse cx="160" cy="286" rx="104" ry="10" fill="#254432" opacity=".15"/>
+        <!-- 잎채소 -->
+        <g stroke="#254432" stroke-width="5" stroke-linejoin="round">
+          <path d="M70 130 C40 90 66 44 112 50 C130 70 124 112 70 130Z" fill="#6DC27B"/>
+          <path d="M120 112 C100 60 140 20 184 38 C196 70 168 108 120 112Z" fill="#8ED68A"/>
+          <path d="M190 118 C196 66 242 40 282 66 C280 106 242 128 190 118Z" fill="#6DC27B"/>
+          <path d="M236 150 C250 112 290 106 308 134 C292 164 262 170 236 150Z" fill="#A5E39B"/>
+        </g>
+        <g stroke="#254432" stroke-width="3" stroke-linecap="round" fill="none"><path d="M78 124 C90 100 100 80 108 62"/><path d="M128 106 C142 84 156 64 172 48"/><path d="M198 112 C220 96 246 80 270 72"/></g>
+        <!-- 토마토와 오이 -->
+        <circle cx="104" cy="148" r="22" fill="#FF7A6B" stroke="#254432" stroke-width="5"/><path d="M96 130 l8 -8 l8 8" stroke="#254432" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="228" cy="160" r="20" fill="#FFF0A8" stroke="#254432" stroke-width="5"/><circle cx="228" cy="160" r="9" fill="none" stroke="#254432" stroke-width="3" opacity=".6"/>
+        <!-- 그릇 -->
+        <path d="M30 150 H290 C290 232 238 280 160 280 C82 280 30 232 30 150Z" fill="#FFD3DC" stroke="#254432" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M44 176 C60 214 96 244 140 256" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".6"/>
+        <!-- 얼굴 -->
+        <g class="blink"><ellipse cx="118" cy="204" rx="9" ry="12" fill="#254432"/><ellipse cx="202" cy="204" rx="9" ry="12" fill="#254432"/><circle cx="121" cy="199" r="3" fill="#fff"/><circle cx="205" cy="199" r="3" fill="#fff"/></g>
+        <ellipse cx="94" cy="224" rx="14" ry="8" fill="#FF7A6B" opacity=".55"/><ellipse cx="226" cy="224" rx="14" ry="8" fill="#FF7A6B" opacity=".55"/>
+        <path d="M142 222 Q160 244 178 222" stroke="#254432" stroke-width="6" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h2>이렇게 조사했어요</h2>
+    <ul class="facts">
+      <li><b>30곳</b><span>서울의 주요 역세권을 골라 살펴봤어요</span></li>
+      <li><b>반경 500m</b><span>역 좌표에서 걸어서 닿는 거리를 기준으로 했어요</span></li>
+      <li><b>2026.12.21</b><span>카카오 로컬 API로 장소 수를 조회한 날이에요</span></li>
+    </ul>
+
+    <h2>분석 페이지에서 볼 수 있어요</h2>
+    <ul class="look">
+      <li><b>순위표</b>로 30곳의 점수를 한눈에 보고, 열 제목을 눌러 정렬해요.</li>
+      <li><b>가중치 슬라이더</b>를 움직이면 순위가 바로 다시 계산돼요.</li>
+      <li><b>지도</b>에서 반경 500m 안의 샐러드 가게를 확인해요.</li>
+      <li><b>차트</b>로 점수 구성을 보고, 마음에 드는 곳을 최대 3곳까지 나란히 비교해요.</li>
+    </ul>
+
+    <div class="note">
+      <p><b>꼭 알아두세요.</b> 수요층의 실제 인원(유동인구, 직장인 수)은 조회하지 못해서, 주변 헬스장, 은행, 음식점 같은 시설 수로 간접 추정했어요.</p>
+      <p>매출, 임대료, 권리금은 들어 있지 않아요. 참고용 자료이니 실제 창업 전에는 현장 확인이 꼭 필요해요.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links"><a href="sangkwon/">상권 분석 보러 가기</a><a href="sangkwon/areas.json">조사한 원본 데이터(JSON)</a></div>
+    데이터 출처: Kakao Local API
+  </div>
+</footer>
+</body>
+</html>
