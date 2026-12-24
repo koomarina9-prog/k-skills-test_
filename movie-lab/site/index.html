@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무비랩 · 이 영화는 왜 흥행했고, 얼마나 오래 갈까?</title>
+<meta name="description" content="KOBIS 일별 박스오피스로 영화의 흥행 곡선을 비교합니다. 개봉빨인지 입소문인지 한눈에.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="icons/logo.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="vendor/echarts.min.js"></script>
+<script src="https://www.gstatic.com/charts/loader.js"></script>
+<style>
+:root{
+  --bg:#04080B; --line:rgba(160,235,245,.10); --line2:rgba(160,235,245,.22);
+  --ink:#E4F1F2; --mute:#8FA9AD; --dim:#5C7378;
+  --beam:#7BE6F0; --ice:#B9E4FF; --warm:#F2C879;
+  --early:#FF7A59; --viral:#5EE0D4; --long:#B7A3FF;
+  --s1:#FFB547; --s2:#56B4E9; --s3:#E58AB8;
+  --display:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;
+  --body:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono","D2Coding","Malgun Gothic",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:350;font-size:16px;line-height:1.7;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.09;z-index:50;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--beam);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1180px,100% - 40px);margin:0 auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* 상단 */
+.top{position:sticky;top:0;z-index:30;background:rgba(7,6,12,.72);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:60px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--display);font-weight:900;font-size:21px;letter-spacing:.02em}
+.logo img{width:40px;height:40px}
+.ico{display:inline-block;flex:none;vertical-align:middle}
+.top nav a{display:inline-flex;align-items:center;gap:6px}
+.top nav a .ico{width:28px;height:28px;margin:-4px 0}
+.top .wrap{height:68px}
+.top nav{display:flex;align-items:center;margin-left:auto;gap:0}
+.ruler{position:relative;display:flex;gap:2px;padding:6px 0 14px;overflow:visible}
+.ruler::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:7px;background:repeating-linear-gradient(90deg,rgba(160,235,245,.4) 0 1px,transparent 1px 14px) bottom/100% 6px no-repeat,linear-gradient(rgba(160,235,245,.3),rgba(160,235,245,.3)) bottom/100% 1px no-repeat}
+.ruler a,.nav-cta{text-decoration:none;color:var(--mute);font-size:13px;letter-spacing:.08em;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:color .3s}
+.ruler a{padding:6px 16px}
+.ruler a:hover,.ruler a.on{color:var(--ink)}
+.ruler a .ico,.nav-cta .ico{width:28px;height:28px;margin:-4px 0}
+.nav-dot{position:absolute;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px rgba(123,230,240,.85);transform:translateX(-50%);transition:left .6s cubic-bezier(.2,.7,.2,1),opacity .3s;opacity:0}
+.nav-cta{margin-left:26px;border:1px solid rgba(190,250,255,.5);border-radius:999px;padding:8px 20px;color:var(--ink);font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:none}
+.nav-cta:hover,.nav-cta.on{border-color:var(--beam);box-shadow:0 0 26px rgba(123,230,240,.3);color:#fff}
+.nav-cta.on{background:rgba(123,230,240,.12)}
+/* 공통 */
+h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;line-height:1.25;letter-spacing:-.03em}
+h2{font-size:clamp(24px,3vw,32px);display:flex;align-items:center;gap:12px}
+h3{font-size:20px}
+.sec{padding:56px 0 8px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:22px}
+.sec-head p{margin:0;color:var(--mute);max-width:46em}
+.muted{color:var(--mute)}
+.small{font-size:13.5px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:transparent;padding:9px 18px;border-radius:999px;text-decoration:none;cursor:pointer;font-weight:600;font-size:15px}
+.btn{transition:box-shadow .3s,border-color .3s,color .3s}
+.btn:hover{border-color:var(--beam);color:var(--beam);box-shadow:0 0 24px rgba(123,230,240,.22)}
+.btn.pri{background:rgba(123,230,240,.12);border-color:rgba(123,230,240,.65);color:#D6FAFF}
+.btn.pri:hover{background:rgba(123,230,240,.22);color:#fff;box-shadow:0 0 30px rgba(123,230,240,.4)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line2);background:transparent;border-radius:999px;padding:6px 14px;font-size:14.5px;cursor:pointer}
+.chip:hover{border-color:var(--beam)}
+.chip[aria-pressed=true]{background:rgba(123,230,240,.14);color:#fff;border-color:var(--beam);font-weight:600;box-shadow:0 0 18px rgba(123,230,240,.2)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:2px 10px 2px 6px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.badge svg{width:26px;height:12px}
+.notice{border-left:2px solid var(--beam);background:linear-gradient(90deg,rgba(123,230,240,.09),transparent);padding:12px 18px;font-size:14.5px;color:#C5DDE0;margin:16px 0}
+.notice b{color:var(--beam)}
+.chart{width:100%;height:340px}
+.chart.tall{height:420px}
+.chart.sm{height:250px}
+.pane{border-top:1px solid var(--line);padding-top:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.empty{padding:40px 0;color:var(--mute)}
+
+.mono,.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+@keyframes focusIn{from{opacity:0;filter:blur(14px);letter-spacing:.07em}60%{opacity:1}to{filter:blur(0);letter-spacing:-.015em}}
+.rise{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+
+/* 유형 */
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.type{padding:24px 24px 26px;border-left:1px solid var(--line)}
+.type:first-child{border-left:0;padding-left:0}
+.type .ico{width:104px;height:104px;margin:-8px 0 6px -10px;display:block}
+.type h3{display:flex;align-items:baseline;gap:10px}
+.type h3 em{font-style:normal;font-family:var(--body);font-size:15px;color:var(--mute);font-weight:400}
+.type p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.type .rule{color:var(--ink);font-weight:600}
+.split{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;margin:22px 0 8px}
+.split i{display:block;min-width:4px}
+
+/* TOP10 */
+.board{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:62px 52px minmax(0,1.6fr) minmax(90px,.7fr) minmax(130px,.9fr) minmax(120px,.8fr) 110px;gap:16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;position:relative}
+a.row{transition:background .4s}
+a.row:hover{background:linear-gradient(90deg,rgba(123,230,240,.07),transparent 80%)}
+.row.head{font-size:13px;color:var(--dim);padding:10px 4px;border-bottom:1px solid var(--line2)}
+.rk{font-family:var(--mono);font-weight:600;font-size:34px;line-height:1}
+.rk small{display:block;font-family:var(--body);font-size:12px;font-weight:700;margin-top:4px}
+.up{color:#7BE0A4}.down{color:#FF8E86}.same{color:var(--dim)}.new{color:var(--beam)}
+.poster{width:52px;height:76px;border-radius:4px;background:linear-gradient(160deg,#10262c,#070e11);background-size:cover;background-position:center;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:22px;color:#5b5478;box-shadow:0 0 0 1px rgba(160,235,245,.16),0 8px 26px rgba(0,0,0,.6),0 0 28px rgba(60,170,190,.12)}
+.ttl b{font-size:17px;font-weight:700;display:block;line-height:1.35}
+.ttl span{font-size:13px;color:var(--mute)}
+.num b{font-size:17px;font-weight:700}
+.num span{display:block;font-size:13px;color:var(--mute)}
+.bar{height:6px;background:rgba(255,255,255,.1);border-radius:9px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1F7C88,var(--beam));border-radius:9px;box-shadow:0 0 10px rgba(123,230,240,.5)}
+.flag{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:rgba(255,255,255,.1)}
+.spark{width:110px;height:34px}
+
+/* 상세 */
+.mhead{display:grid;grid-template-columns:200px minmax(0,1fr);gap:34px;padding:44px 0 10px;align-items:start}
+.mhead .poster{width:200px;height:292px;font-size:60px}
+.mhead h1{font-size:clamp(28px,4vw,46px);font-weight:900;text-shadow:0 0 34px rgba(123,230,240,.2)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mute);margin:12px 0 18px;font-size:15px}
+.verdict{font-size:18px;margin:14px 0 6px;max-width:36em;display:flex;align-items:center;gap:10px}
+.verdict .ico{width:54px;height:54px;margin-left:-6px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:22px}
+.stat{padding:14px 16px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font-family:var(--display);font-weight:700;font-size:27px;line-height:1.25}
+.stat span{font-size:13px;color:var(--mute);display:block}
+.picker{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.picker input{background:rgba(255,255,255,.06);border:1.5px solid var(--line2);border-radius:999px;padding:8px 16px;min-width:min(340px,100%)}
+details{margin-top:12px;color:var(--mute)}
+summary{cursor:pointer;font-size:14.5px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--dim);font-weight:600;font-size:13px}
+td.best{color:var(--beam);font-weight:700}
+td.best::before{content:"▲ ";font-size:11px}
+
+
+/* 박스오피스(최근 7일) */
+.bo-days{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.bo-day{border:1px solid var(--line2);background:transparent;color:var(--mute);padding:8px 16px;border-radius:12px;cursor:pointer;font:inherit;line-height:1.3;text-align:center;min-width:86px;transition:border-color .2s,color .2s}
+.bo-day small{display:block;font-size:12px;color:var(--dim)}
+.bo-day:hover{border-color:var(--beam);color:var(--ink)}
+.bo-day[aria-pressed=true]{border-color:var(--beam);background:rgba(123,230,240,.12);color:#fff;box-shadow:0 0 22px rgba(123,230,240,.2)}
+.bo-day[aria-pressed=true] small{color:var(--beam)}
+.bo-totals{display:flex;flex-wrap:wrap;gap:6px 36px;margin:18px 0 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bo-totals b{display:block;font-size:24px;font-weight:700;line-height:1.3}
+.bo-totals span{font-size:13px;color:var(--mute)}
+.bo-table th:nth-child(-n+3),.bo-table td:nth-child(-n+3){text-align:left}
+.bo-table td{vertical-align:middle;padding:12px 10px}
+.bo-table td.rk{width:64px;font-weight:700;font-size:22px;line-height:1.1}
+.bo-table td.rk small{display:block;font-size:12px;font-weight:600;margin-top:3px}
+.bo-table td.po{width:58px;padding-right:0}
+.bo-table td.tt{white-space:normal;min-width:150px}
+.bo-table td.tt span{display:block;font-size:13px;color:var(--mute)}
+.bo-up{color:#7BE0A4}.bo-down{color:#FF8E86}.bo-same{color:var(--dim)}.bo-new{color:#F2C879}
+.bo-poster{display:block;width:44px;height:64px;border-radius:4px;object-fit:cover;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.5)}
+.bo-noposter{display:grid;place-items:center;width:44px;height:64px;border:1px dashed rgba(160,235,245,.2);border-radius:4px;font-size:10px;line-height:1.2;color:var(--dim);text-align:center}
+.bo-tablewrap{overflow-x:auto}
+/* 예매 버튼: 액체 크롬 + 굴절 링 (직접 만든 CSS) */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.cbtn{--mx:50%;--my:0%;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:10px;padding:13px 28px;border-radius:999px;text-decoration:none;color:#EAF7F8;font-weight:700;font-size:15px;letter-spacing:.02em;
+  background:radial-gradient(120px 70px at var(--mx) var(--my),rgba(220,250,255,.38),transparent 70%),linear-gradient(180deg,#27363b 0%,#0b1418 46%,#1b2a30 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 14px rgba(0,0,0,.45),0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.6);transition:transform .25s,box-shadow .25s}
+.cbtn::before{content:"";position:absolute;inset:-2px;border-radius:inherit;z-index:-1;padding:2px;
+  background:conic-gradient(from var(--ang),#7BE6F0,#B7A3FF,#FF9AD0,#F2C879,#8DF0B0,#7BE6F0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:cring 6s linear infinite;filter:saturate(1.1)}
+.cbtn::after{content:"";width:9px;height:9px;flex:none;order:2;transform:rotate(45deg);border-radius:2px;
+  background:linear-gradient(135deg,#fff,#7BE6F0 55%,#B7A3FF);box-shadow:0 0 10px rgba(123,230,240,.9)}
+.cbtn:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -8px 14px rgba(0,0,0,.45),0 14px 34px rgba(0,0,0,.55),0 0 34px rgba(123,230,240,.35)}
+.cbtn:hover::before{animation-duration:2.4s}
+.cbtn:active{transform:translateY(0) scale(.98)}
+@keyframes cring{to{--ang:360deg}}
+@media (prefers-reduced-motion:reduce){.cbtn::before{animation:none}.cbtn{transition:none}}
+
+.book{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:4px 0 14px}
+.trailer{position:relative;aspect-ratio:16/9;max-width:860px;border-radius:14px;overflow:hidden;background:#04090c;box-shadow:0 0 0 1px var(--line2),0 24px 60px rgba(0,0,0,.55)}
+.trailer iframe,.trailer button{position:absolute;inset:0;width:100%;height:100%;border:0}
+.trailer button{padding:0;cursor:pointer;background:#04090c center/cover no-repeat;display:grid;place-items:center}
+.trailer button::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,9,12,.1),rgba(4,9,12,.55))}
+.trailer button i{position:relative;width:74px;height:74px;border-radius:50%;border:1.5px solid var(--beam);background:rgba(4,9,12,.6);box-shadow:0 0 34px rgba(123,230,240,.4);display:grid;place-items:center;transition:transform .25s}
+.trailer button:hover i{transform:scale(1.08)}
+.trailer button i::after{content:"";margin-left:5px;border-left:20px solid var(--beam);border-top:12px solid transparent;border-bottom:12px solid transparent}
+.bo-charts{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.bo-charts .full{grid-column:1/-1}
+@media (max-width:820px){.bo-charts{grid-template-columns:1fr}}
+
+/* 비교 */
+.slots{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+.slot{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line2);border-radius:999px;padding:6px 8px 6px 14px}
+.slot svg{width:18px;height:18px;flex:none}
+.slot button{border:0;background:rgba(255,255,255,.12);width:26px;height:26px;border-radius:50%;cursor:pointer;line-height:1}
+.slot button:hover{background:var(--velvet)}
+.compare-top{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.sentences{margin:18px 0 0;padding:0;list-style:none}
+.sentences li{padding:8px 0 8px 22px;position:relative;border-bottom:1px solid var(--line)}
+.sentences li::before{content:"";position:absolute;left:2px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--beam)}
+.tablewrap{overflow-x:auto}
+
+footer{position:relative;z-index:1;margin-top:80px;border-top:1px solid var(--line);padding:30px 0 56px;color:var(--mute);font-size:14px}
+footer h3{color:var(--ink);margin-bottom:10px;font-size:18px;font-weight:700}
+footer ul{margin:0 0 20px;padding-left:20px}
+footer li{margin:4px 0}
+
+/* 쇼룸: 빛의 고리 안에 TOP 10 포스터를 세운다 */
+.room{position:relative;border-bottom:1px solid var(--line);overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 62%,rgba(14,76,87,.42),transparent 70%)}
+.room-copy{padding:54px 0 0;position:relative;z-index:3;max-width:760px}
+.room-copy h1{font-size:clamp(30px,4.2vw,54px);line-height:1.2;max-width:15em;word-break:keep-all;text-wrap:balance;animation:focusIn 1.6s cubic-bezier(.2,.7,.2,1) both}
+.room-copy h1 em{font-style:normal;color:var(--beam);text-shadow:0 0 32px rgba(123,230,240,.5)}
+.room-copy h1.lg{font-size:clamp(26px,3.3vw,42px)}
+.room-copy .sub{margin:18px 0 22px;color:var(--mute);max-width:32em}
+@keyframes focusIn{from{opacity:0;filter:blur(14px);letter-spacing:.05em}60%{opacity:1}to{filter:blur(0);letter-spacing:-.03em}}
+.stage{--w:230px;--gap:250px;position:relative;height:560px;margin-top:-70px;perspective:1300px;outline:0;touch-action:pan-y;user-select:none}
+.stage:focus-visible{outline:2px solid var(--beam);outline-offset:-6px}
+.halo{position:absolute;left:50%;top:47%;width:min(540px,88vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.halo::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(20,100,115,.55),rgba(8,40,48,.25) 55%,transparent 72%)}
+.halo i{position:absolute;inset:0;border-radius:50%}
+.halo i:first-child{border:3px solid rgba(200,252,255,.92);box-shadow:0 0 28px 3px rgba(123,230,240,.6),0 0 110px 18px rgba(50,160,180,.35),inset 0 0 70px 8px rgba(123,230,240,.22)}
+.halo i:last-child{inset:-2px;background:conic-gradient(from 0deg,transparent 0 62%,rgba(255,255,255,.95) 78%,transparent 92%);mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 3px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 3px));animation:spin 10s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dust{position:absolute;inset:0;pointer-events:none}
+.dust s{position:absolute;width:3px;height:3px;border-radius:50%;background:#bff6ff;box-shadow:0 0 8px 2px rgba(123,230,240,.7);opacity:0;animation:floaty 9s ease-in-out infinite}
+@keyframes floaty{0%{opacity:0;transform:translateY(14px)}30%,70%{opacity:.8}100%{opacity:0;transform:translateY(-34px)}}
+.slide{position:absolute;left:50%;top:46%;width:var(--w);margin:0;transform-style:preserve-3d;
+  transform:translate(-50%,-50%) translateX(calc(var(--d) * var(--gap))) rotateY(calc(var(--d) * -16deg)) scale(calc(1 - var(--ad) * .2));
+  opacity:calc(1 - var(--ad) * .1);z-index:calc(10 - var(--ad));transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity 1s}
+.slide.far{opacity:0;pointer-events:none}
+.slide .p{display:grid;place-items:center;width:100%;aspect-ratio:2/3;border:0;padding:0;cursor:pointer;border-radius:6px;background:linear-gradient(160deg,#10262c,#070e11) center/cover;color:#3d5a60;font:800 56px var(--display);box-shadow:0 34px 60px rgba(0,0,0,.65),0 0 0 1px rgba(190,250,255,.18);transition:box-shadow .6s}
+.slide.on .p{box-shadow:0 34px 70px rgba(0,0,0,.7),0 0 0 1px rgba(190,250,255,.5),0 0 60px rgba(123,230,240,.28)}
+.slide:not(.on) .p{filter:brightness(.55) saturate(.75)}
+.pedestal{position:absolute;left:50%;bottom:-48px;width:148%;height:62px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#1a2e35,#04080b 72%);border:2px solid var(--ring,#8FA9AD);box-shadow:0 0 24px -2px var(--ring,#8FA9AD),inset 0 0 22px -4px var(--ring,#8FA9AD)}
+.arrow{position:absolute;top:46%;z-index:20;width:46px;height:46px;border-radius:50%;border:0;background:rgba(123,230,240,.92);color:#04262c;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 0 28px rgba(123,230,240,.55);transition:transform .2s}
+.arrow:hover{transform:scale(1.08)}
+.arrow.prev{left:max(16px,calc(50% - 440px))}.arrow.next{right:max(16px,calc(50% - 440px))}
+.scroll-hint{position:absolute;right:20px;bottom:90px;writing-mode:vertical-rl;z-index:5}
+.now{position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 30px;margin-top:-6px;padding:0 0 38px}
+.now .no{font-family:var(--mono);color:var(--mute);font-size:13px;letter-spacing:.12em}
+.now h2{font-size:clamp(24px,3vw,34px);display:block}
+.now h2 a{text-decoration:none}
+.now .facts{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);font-size:14.5px;align-items:center}
+.now .facts b{color:var(--ink);font-weight:600}
+.legend-ring{display:inline-flex;gap:14px;font-size:12.5px;color:var(--dim);margin-left:auto;align-items:center}
+.legend-ring i{display:inline-block;width:20px;height:9px;border-radius:50%;border:2px solid;margin-right:5px;vertical-align:-1px}
+/* 커서: 지나간 자리에 빛가루가 남고, 렌즈 고리가 따라온다 */
+.trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+.lens{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid rgba(190,250,255,.6);border-radius:50%;pointer-events:none;z-index:46;opacity:0;mix-blend-mode:screen;box-shadow:0 0 16px rgba(123,230,240,.35),inset 0 0 10px rgba(123,230,240,.2);transition:width .3s,height .3s,margin .3s,background .3s,opacity .4s}
+.lens.show{opacity:1}
+.lens.hot{width:60px;height:60px;margin:-30px 0 0 -30px;background:rgba(123,230,240,.08);border-color:rgba(220,255,255,.85)}
+.halo,.dust{translate:calc(var(--px,0) * -14px) calc(var(--py,0) * -9px);transition:translate .6s cubic-bezier(.2,.7,.2,1)}
+/* 분위기: 안개, 달빛, 먼지 */
+main,.top,footer{position:relative}
+main{z-index:1}
+.atmos{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.atmos i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(110px);opacity:.5}
+.atmos i:nth-child(1){left:-20vmax;top:-22vmax;background:#0b4252;animation:drift1 48s ease-in-out infinite alternate}
+.atmos i:nth-child(2){right:-24vmax;top:20vh;background:#0a2a55;opacity:.42;animation:drift2 62s ease-in-out infinite alternate}
+.atmos i:nth-child(3){left:10vw;bottom:-34vmax;background:#063a3a;opacity:.4;animation:drift1 70s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(14vmax,10vmax) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-12vmax,-8vmax) scale(.9)}}
+.atmos .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,transparent 38%,rgba(2,1,6,.7) 100%)}
+.atmos s{position:absolute;width:2px;height:2px;border-radius:50%;background:#dfe6ff;opacity:0;animation:twinkle 6s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.7}}
+@media (max-width:760px){
+  .stage{--w:150px;--gap:150px;height:430px;margin-top:-40px}
+  .halo{width:92vw}
+  .arrow{width:38px;height:38px;top:44%}.arrow.prev{left:8px}.arrow.next{right:8px}
+  .scroll-hint{display:none}
+  .legend-ring{margin-left:0}
+  .ruler a{padding:6px 10px}.ruler a .ico{display:none}
+  .nav-cta{margin-left:12px;padding:7px 14px}.nav-cta .ico{display:none}
+}
+@media (max-width:560px){
+  .top .wrap{gap:8px}
+  .logo{font-size:17px;white-space:nowrap;gap:2px}.logo img{width:32px;height:32px}
+  .top .wrap{gap:6px}
+  .ruler a{padding:6px 8px;font-size:12px;letter-spacing:.02em}
+}
+@media (max-width:900px){
+  .types{grid-template-columns:1fr}
+  .type{border-left:0;border-top:1px solid var(--line);padding-left:0}
+  .type:first-child{border-top:0}
+  .row{grid-template-columns:48px 44px minmax(0,1fr) 92px;gap:12px}
+  .row .hide-m,.row.head{display:none}
+  .poster{width:44px;height:64px}
+  .rk{font-size:28px}
+  .mhead{grid-template-columns:1fr}
+  .mhead .poster{width:130px;height:190px;font-size:44px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat{border-left:0;border-top:1px solid var(--line);padding-left:0}
+  .stat:nth-child(-n+2){border-top:0}
+  .grid2{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .atmos i,.atmos s,.halo i,.slide{animation:none;transition:none}
+  *{animation-duration:.001ms!important;animation-delay:0s!important;scroll-behavior:auto!important}
+  .draw{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+<div class="atmos" aria-hidden="true"><i></i><i></i><i></i><b class="vig"></b></div>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#/" aria-label="무비랩 홈"><img src="icons/logo.apng" alt="" width="40" height="40">무비랩</a>
+    <nav aria-label="주 메뉴">
+      <div class="ruler"><a href="#/" data-nav="home">홈</a><a href="#/boxoffice" data-nav="boxoffice">박스오피스</a><a href="#/movie" data-nav="movie">영화 상세</a><a href="#/factors" data-nav="factors">흥행 요인</a><span class="nav-dot" aria-hidden="true"></span></div>
+      <a href="#/compare" data-nav="compare" class="nav-cta">영화 비교</a>
+    </nav>
+  </div>
+</header>
+
+<main id="view" tabindex="-1"><div class="wrap"><p class="empty">필름 감는 중…</p></div></main>
+
+<footer>
+  <div class="wrap">
+    <h3>이 사이트를 읽을 때 알아두세요</h3>
+    <ul>
+      <li><b>TOP10만 있어요.</b> KOBIS 일별 박스오피스는 10위까지만 제공해서, 순위 밖으로 밀려난 날의 관객 수는 알 수 없어요. 그래서 곡선이 끊기거나, 순위 밖 구간은 점으로 이어져요. 일주일이 모두 TOP10 안에 있는 주만 '완전한 주'로 계산해요.</li>
+      <li><b>유형 분류는 2주차 유지율 기준이에요.</b> 2주차 관객 ÷ 1주차 관객이 <span id="fLong"></span> 미만이면 초반 집중형, 그 이상 <span id="fViral"></span> 미만이면 장기 흥행형, <span id="fViral2"></span> 이상이면 입소문형이에요. 1·2주차가 모두 TOP10 안에 있는 영화만 분류해요.</li>
+      <li><b>원인을 단정하지 않아요.</b> 스크린이 많아서 흥행한 것인지, 인기가 많아서 스크린이 늘어난 것인지는 이 데이터로 알 수 없어요. '함께 늘어나는 경향'까지만 말해요.</li>
+      <li>데이터: 영화진흥위원회 KOBIS 오픈API · <span id="fRange"></span> 일별 박스오피스. 포스터: TMDB.</li>
+    </ul>
+    <p class="small">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  </div>
+</footer>
+
+<script>
+/* ============ 공통 도우미 ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const NA = "확인 불가";
+const N = n => n == null || isNaN(n) ? NA : Math.round(n).toLocaleString("ko-KR");
+const man = n => n == null ? NA : n >= 1e8 ? (n / 1e8).toFixed(2) + "억" : n >= 1e4 ? (n / 1e4).toFixed(n >= 1e6 ? 0 : 1).replace(/\.0$/, "") + "만" : N(n);
+const pct = (v, d = 0) => v == null ? NA : (v * 100).toFixed(d) + "%";
+const dot = s => s ? s.replace(/-/g, ".") : NA;
+const MUTE = "#8FA9AD", INK = "#E4F1F2";
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ico = (name, size = 48) => `<img class="ico" src="icons/${name}.${REDUCE ? "png" : "apng"}" alt="" width="${size}" height="${size}">`;
+const SERIES = ["#FFB547", "#56B4E9", "#E58AB8"], SYMBOLS = ["circle", "rect", "triangle"];
+
+const TYPE = {
+  early: { nm: "초반 집중형", short: "개봉빨", c: "var(--early)", hex: "#FF6B4A", d: "첫 주에 몰리고 빠르게 감소", path: "M3 24 L11 3 C16 14 24 21 57 25" },
+  viral: { nm: "입소문형", short: "입소문", c: "var(--viral)", hex: "#4FD1C5", d: "2주차 이후에도 유지되거나 증가(역주행)", path: "M3 23 C14 24 22 21 32 15 C42 9 50 6 57 3" },
+  long:  { nm: "장기 흥행형", short: "장기전", c: "var(--long)", hex: "#B49CFF", d: "천천히 감소하며 오래 상영", path: "M3 6 C20 7 40 11 57 20" }
+};
+const glyph = (k, big) => `<svg viewBox="0 0 60 28" ${big ? `class="glyph" preserveAspectRatio="none"` : ""} aria-hidden="true"><path d="${TYPE[k].path}" fill="none" stroke="${TYPE[k].hex}" stroke-width="${big ? 3 : 3.4}" stroke-linecap="round" ${big ? 'vector-effect="non-scaling-stroke"' : ""}/></svg>`;
+const badge = k => k ? `<span class="badge" style="color:${TYPE[k].c}">${glyph(k)}${TYPE[k].nm}</span>` : `<span class="badge" style="color:var(--dim)">판정 보류</span>`;
+
+/* ============ 데이터와 포스터 ============ */
+let DATA, ML;
+const posterCache = {};
+function getPoster(m) {
+  if (!posterCache[m.cd]) posterCache[m.cd] = (window.__P = window.__P || fetch("api/posters.json").then(r => r.json()).catch(() => ({}))).then(P => P[m.cd] || {});
+  return posterCache[m.cd];
+}
+function hydratePosters(root) {
+  root.querySelectorAll("[data-poster]").forEach(el => {
+    const cd = el.dataset.poster, t = DATA.latest.top10.find(x => x.cd === cd);   // 상세 분석에 없는 영화(TOP10에 막 오른 영화)는 TOP10 정보로 찾는다
+    const m = DATA.movies[cd] || (t && { cd, nm: t.nm, open: t.open }); if (!m) return;
+    getPoster(m).then(p => { if (p && p.poster) { el.style.backgroundImage = `url(${p.poster})`; el.textContent = ""; } });
+  });
+}
+
+/* ============ 차트 도우미 ============ */
+let charts = [];
+const AX = { axisLine: { lineStyle: { color: "#3a3d55" } }, axisTick: { show: false }, axisLabel: { color: MUTE }, splitLine: { lineStyle: { color: "rgba(160,235,245,.07)" } }, nameTextStyle: { color: MUTE } };
+const TIP = { backgroundColor: "rgba(4,10,13,.97)", borderColor: "#1f4a52", textStyle: { color: INK, fontFamily: "Pretendard Variable, Pretendard, sans-serif" }, extraCssText: "border-radius:10px" };
+function mk(el, opt) {
+  if (!el) return null;
+  const c = echarts.init(el, null, { renderer: "svg" });
+  c.setOption({ backgroundColor: "transparent", animationDuration: 700, textStyle: { fontFamily: "Pretendard Variable, Pretendard, sans-serif", color: MUTE }, ...opt });
+  charts.push(c); return c;
+}
+addEventListener("resize", () => charts.forEach(c => c.resize()));
+const fill = (m, key, dmin, dmax) => {
+  const map = new Map(); m.series.d.forEach((d, i) => map.set(d, m.series[key][i]));
+  const out = []; for (let d = dmin; d <= dmax; d++) out.push([d, map.has(d) ? map.get(d) : null]); return out;
+};
+const dRange = m => [Math.min(...m.series.d), Math.max(...m.series.d)];
+
+/* ============ 영화 지표 ============ */
+function stats(m) {
+  const S = m.series, sa = S.audi.reduce((a, b) => a + b, 0), ss = S.show.reduce((a, b) => a + b, 0);
+  const shares = S.share.filter(v => v != null);
+  return { acc: S.acc[S.acc.length - 1], perShow: ss ? sa / ss : null, share: shares.length ? shares.reduce((a, b) => a + b, 0) / shares.length : null,
+    shareMax: shares.length ? Math.max(...shares) : null, peak: Math.max(...S.audi) };
+}
+const cmpOK = m => m.open && m.series.d[0] >= 0 && m.series.d[0] <= 6;
+const byAcc = (a, b) => stats(b).acc - stats(a).acc;
+
+/* ============ 화면: 홈 ============ */
+function sparkSvg(arr) {
+  if (!arr || arr.length < 2) return "";
+  const W = 110, H = 34, mx = Math.max(...arr), mn = Math.min(...arr), r = Math.max(1, mx - mn);
+  const pts = arr.map((v, i) => [2 + i / (arr.length - 1) * (W - 4), H - 4 - (v - mn) / r * (H - 8)]);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${pts.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" ")}" fill="none" stroke="#A09DB8" stroke-width="2" stroke-linejoin="round"/><circle cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="3" fill="#7BE6F0"/></svg>`;
+}
+function rankChange(t) {
+  if (t.isNew) return `<small class="new">NEW</small>`;
+  if (t.inten > 0) return `<small class="up">▲ ${t.inten}</small>`;
+  if (t.inten < 0) return `<small class="down">▼ ${-t.inten}</small>`;
+  return `<small class="same">–</small>`;
+}
+function viewHome() {
+  const L = DATA.latest, h = L.headline, C = DATA.meta.counts, th = DATA.meta.thresholds;
+  const tot = C.early + C.viral + C.long || 1;
+  const ex = k => { const a = ML.filter(m => m.type === k).sort((x, y) => y.w1 - x.w1)[0]; return a ? `<a href="#/movie/${a.cd}" class="small" style="color:${TYPE[k].c}">대표 예: ${esc(a.nm)} (2주차 유지율 ${pct(a.ret2)})</a>` : ""; };
+  const rule = { early: `2주차 유지율 ${pct(th.long)} 미만`, long: `2주차 유지율 ${pct(th.long)} 이상 ${pct(th.viral)} 미만`, viral: `2주차 유지율 ${pct(th.viral)} 이상` };
+  const cmp = presetTypes();
+  return `
+  <section class="room" aria-roledescription="carousel" aria-label="오늘의 TOP 10 쇼룸">
+    <div class="wrap">
+      <div class="room-copy">
+        <p class="kicker rise">오늘의 핵심 한 줄 · ${dot(L.date)}</p>
+        <h1 class="${h && h.text.length > 26 ? "lg" : ""}">${h && h.text.startsWith(h.nm) ? `<em>${esc(h.nm)}</em>${esc(h.text.slice(h.nm.length))}` : esc(h ? h.text : "데이터를 불러왔어요")}</h1>
+        <p class="sub rise" style="animation-delay:.2s">${h && h.change != null ? `${h.change >= 0 ? `최근 7일 관객이 직전 7일보다 ${pct(h.change)} 늘었어요.` : `최근 7일 관객이 직전 7일보다 ${pct(-h.change)} 줄었지만, 이는 TOP10 중 가장 작은 감소예요.`} 개봉 2주 이상 지난 TOP10 영화끼리 비교했어요.` : `최근 집계일 박스오피스 1위예요.`}</p>
+        <div class="chips rise" style="animation-delay:.3s">
+          ${h ? `<a class="btn pri" href="#/movie/${h.cd}">이 영화 흥행 곡선 보기</a>` : ""}
+          <a class="btn" href="#/compare">영화 비교해 보기</a>
+        </div>
+      </div>
+    </div>
+    <div class="stage" id="stage" tabindex="0" aria-label="TOP 10 영화. 좌우 방향키로 넘겨 보세요">
+      <div class="halo" aria-hidden="true"><i></i><i></i></div>
+      <div class="dust" aria-hidden="true">${Array.from({ length: 26 }, () => `<s style="left:${(20 + Math.random() * 60).toFixed(1)}%;top:${(15 + Math.random() * 62).toFixed(1)}%;animation-delay:${(-Math.random() * 9).toFixed(1)}s"></s>`).join("")}</div>
+      ${L.top10.map((t, i) => `<figure class="slide" data-i="${i}" style="--ring:${t.type ? TYPE[t.type].hex : "#8FA9AD"}"><button type="button" class="p" data-poster="${t.cd}" aria-label="${t.rank}위 ${esc(t.nm)}">${esc(t.nm[0])}</button><div class="pedestal" aria-hidden="true"></div></figure>`).join("")}
+      <button type="button" class="arrow prev" aria-label="이전 영화">‹</button><button type="button" class="arrow next" aria-label="다음 영화">›</button>
+      <span class="mono scroll-hint" aria-hidden="true">Scroll</span>
+    </div>
+    <div class="wrap"><div class="now" id="now" aria-live="polite"></div></div>
+  </section>
+
+  <div class="wrap">
+    <section class="sec">
+      <div class="sec-head"><h2>개봉빨일까, 입소문일까</h2><p>개봉 후 관객이 줄어드는 모양으로 영화를 세 가지로 나눠요. 분석한 ${DATA.meta.classified}편의 분포예요.</p></div>
+      <div class="types">
+        ${["early", "viral", "long"].map(k => `<div class="type">${ico(k, 104)}<h3 style="color:${TYPE[k].c}">${TYPE[k].nm}<em>${C[k]}편 · ${pct(C[k] / tot)}</em></h3><p>${TYPE[k].d}</p><p class="rule">${rule[k]}</p><p>${ex(k)}</p></div>`).join("")}
+      </div>
+      <div class="split" role="img" aria-label="유형별 비율">${["early", "viral", "long"].map(k => `<i style="flex:${C[k]};background:${TYPE[k].c}"></i>`).join("")}</div>
+      <p class="muted small">1·2주차가 모두 TOP10 안에 있어야 분류할 수 있어요. 나머지 ${C.none}편은 판정을 보류했어요(수집 기간 이전 개봉, 1주차 중 순위 밖, 아직 2주차 진행 중 등).</p>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>${ico("home", 40)}오늘의 TOP 10</h2><p>${dot(L.date)} 기준. '상영 1회당 관객'을 보면 많이 틀어서 올라온 순위인지, 틀 때마다 사람이 찬 순위인지 구분돼요.</p></div>
+      <div class="board">
+        <div class="row head"><span>순위</span><span></span><span>영화</span><span class="hide-m">하루 관객</span><span class="hide-m">상영 1회당 관객</span><span class="hide-m">스크린 집중도</span><span class="hide-m">최근 14일</span></div>
+        ${L.top10.map(t => {
+          const gap = t.rank - t.perShowRank;
+          const flag = gap <= -3 ? `<span class="flag">상영당 관객은 순위보다 낮음</span>` : gap >= 3 ? `<span class="flag" style="color:var(--viral)">상영당 관객은 순위보다 높음</span>` : "";
+          return `<a class="row" href="#/movie/${t.cd}">
+            <div class="rk" ${t.rank === 1 ? 'style="color:var(--beam)"' : ""}>${t.rank}${rankChange(t)}</div>
+            <div class="poster" data-poster="${t.cd}" aria-hidden="true">${esc(t.nm[0])}</div>
+            <div class="ttl"><b>${esc(t.nm)}</b><span>개봉 ${dot(t.open)}</span> ${t.type ? badge(t.type) : ""}</div>
+            <div class="num hide-m"><b>${N(t.audi)}명</b><span>누적 ${man(t.acc)}명</span></div>
+            <div class="num hide-m"><b>${t.perShow.toFixed(1)}명</b><span>상영 ${N(t.show)}회 · 상영당 ${t.perShowRank}위</span>${flag}</div>
+            <div class="num hide-m"><b>${pct(t.share, 1)}</b><div class="bar"><i style="width:${Math.min(100, t.share * 100 * 2.2)}%"></i></div><span>TOP10 상영 횟수 중</span></div>
+            <div class="hide-m">${sparkSvg(t.spark)}</div>
+          </a>`;
+        }).join("")}
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>두세 편을 나란히 놓아 보세요</h2><p>개봉일을 같은 출발선에 맞추면 흥행 곡선의 모양이 달라지는 지점이 보여요.</p></div>
+      <div class="chips">
+        ${cmp ? `<a class="btn pri" href="#/compare/${cmp.join(",")}">초반 집중형 · 입소문형 · 장기 흥행형 대표작 비교</a>` : ""}
+        <a class="btn" href="#/compare">직접 고르기</a>
+      </div>
+    </section>
+  </div>`;
+}
+function presetTypes() {
+  const out = [];
+  for (const k of ["early", "viral", "long"]) {
+    const a = ML.filter(m => m.type === k && cmpOK(m)).sort((x, y) => y.w1 - x.w1)[0];
+    if (!a) return null; out.push(a.cd);
+  }
+  return out;
+}
+
+/* ============ 화면: 영화 상세 ============ */
+function viewMovie(cd) {
+  if (!cd || !DATA.movies[cd]) {
+    const list = ML.slice().sort(byAcc);
+    return `<div class="wrap"><section class="sec"><div class="sec-head"><h2>${ico("movie", 44)}영화 상세</h2><p>영화를 고르면 일별 관객 추이, 누적 관객, 주차별 감소율, 흥행 유형을 보여드려요.</p></div>
+      ${picker("movie")}
+      <div class="board" style="margin-top:20px">${list.slice(0, 30).map(m => `<a class="row" style="grid-template-columns:52px 1fr 130px 120px" href="#/movie/${m.cd}"><div class="poster" data-poster="${m.cd}">${esc(m.nm[0])}</div><div class="ttl"><b>${esc(m.nm)}</b><span>개봉 ${dot(m.open)}</span></div><div class="num hide-m"><b>${man(stats(m).acc)}명</b><span>TOP10 마지막 날 누적</span></div><div>${badge(m.type)}</div></a>`).join("")}</div></section></div>`;
+  }
+  const m = DATA.movies[cd], s = stats(m), S = m.series;
+  const verdict = m.type
+    ? `2주차 관객은 1주차의 <b>${pct(m.ret2)}</b>였어요. <b style="color:${TYPE[m.type].c}">${TYPE[m.type].nm}</b> — ${TYPE[m.type].d}.`
+    : `<span class="muted">${esc(m.reason || "")}</span>`;
+  const gaps = m.topDays < (Math.max(...S.d) - Math.min(...S.d) + 1);
+  const notes = [];
+  if (gaps) notes.push(`TOP10에 들어 있던 ${m.topDays}일의 값만 있어요. 순위 밖으로 밀려난 날은 일별 관객 곡선이 끊겨 보여요.`);
+  if (!m.stillIn) notes.push(`${dot(m.lastSeen)} 이후에는 TOP10에서 빠져, 누적 관객 ${man(s.acc)}명은 그날까지의 값이에요.`);
+  const wk = m.w;
+  return `
+  <div class="wrap">
+    <div class="mhead">
+      <div class="poster" data-poster="${m.cd}" aria-hidden="true">${esc(m.nm[0])}</div>
+      <div>
+        <div class="picker" style="margin-bottom:14px">${picker("movie", m.nm)}</div>
+        <h1>${esc(m.nm)}</h1>
+        <div class="meta"><span>개봉 ${dot(m.open)}</span><span>${esc(m.genres.join("·") || NA)}</span><span>${esc(m.grade || NA)}</span><span>${esc(m.nation || NA)}</span><span>${m.showTm ? m.showTm + "분" : NA}</span><span>감독 ${esc(m.director || NA)}</span></div>
+        <div>${badge(m.type)}</div>
+        <p class="verdict">${m.type ? ico(m.type, 54) : ""}<span>${verdict}</span></p>
+        <div class="stats">
+          <div class="stat"><b>${pct(m.ret2)}</b><span>2주차 유지율</span></div>
+          <div class="stat"><b>${man(s.acc)}명</b><span>누적 관객${m.stillIn ? "" : " (TOP10 마지막 날)"}</span></div>
+          <div class="stat"><b>${s.perShow == null ? NA : s.perShow.toFixed(1) + "명"}</b><span>상영 1회당 관객 (평균)</span></div>
+          <div class="stat"><b>${pct(s.share, 1)}</b><span>스크린 집중도 (평균, 최대 ${pct(s.shareMax, 1)})</span></div>
+          <div class="stat"><b>${m.topDays}일</b><span>TOP10 체류</span></div>
+        </div>
+        <div class="book" style="margin:18px 0 0" role="group" aria-label="예매 사이트"><span class="muted small">예매하기</span>
+          <a class="cbtn" href="https://www.cgv.co.kr/ticket/" target="_blank" rel="noopener noreferrer">CGV</a>
+          <a class="cbtn" href="https://www.lottecinema.co.kr/NLCHS/Ticketing" target="_blank" rel="noopener noreferrer">롯데시네마</a>
+          <a class="cbtn" href="https://www.megabox.co.kr/booking" target="_blank" rel="noopener noreferrer">메가박스</a></div>
+      </div>
+    </div>
+    ${notes.length ? `<div class="notice"><b>데이터 한계</b> ${notes.map(esc).join(" ")}</div>` : ""}
+
+    <section class="sec" id="trailer-sec"><div class="sec-head"><h2>예고편</h2><p id="trailer-note">YouTube에서 예고편을 찾는 중이에요…</p></div><div id="trailer"></div></section>
+    <section class="sec"><div class="sec-head"><h2>일별 관객</h2><p>세로 점선은 개봉 후 7일 단위(주차) 경계예요.</p></div><div class="chart tall" id="c-daily" role="img" aria-label="${esc(m.nm)} 일별 관객 추이"></div></section>
+    <section class="sec"><div class="grid2">
+      <div><div class="sec-head"><h2>주차별 관객</h2></div><div class="chart" id="c-week" role="img" aria-label="주차별 관객과 감소율"></div>
+        <p class="muted small">막대 위 숫자는 직전 주 대비 증감이에요. 옅은 막대는 7일이 모두 TOP10 안에 있지 않은 주(일부만 합산)라 감소율을 계산하지 않았어요.</p></div>
+      <div><div class="sec-head"><h2>누적 관객</h2></div><div class="chart" id="c-acc" role="img" aria-label="누적 관객"></div></div>
+    </div></section>
+    <section class="sec"><div class="sec-head"><h2>상영 1회당 관객과 스크린 집중도</h2><p>관객이 줄 때 상영 횟수도 같이 줄었는지, 상영당 관객은 어떻게 변했는지 볼 수 있어요.</p></div>
+      <div class="grid2"><div><div class="chart sm" id="c-per" role="img" aria-label="상영 1회당 관객"></div></div><div><div class="chart sm" id="c-share" role="img" aria-label="스크린 집중도"></div></div></div>
+      <details><summary>주차별 숫자 표로 보기</summary><div class="tablewrap"><table><thead><tr><th>주차</th><th>관객(TOP10 안의 날 합계)</th><th>합산한 날</th><th>직전 주 대비</th></tr></thead><tbody>${wk.map((w, i) => `<tr><td>${w.n}주차</td><td>${N(w.audi)}명</td><td>${w.days}일</td><td>${m.weekChange[i] == null ? NA : (m.weekChange[i] > 0 ? "+" : "") + pct(m.weekChange[i])}</td></tr>`).join("")}</tbody></table></div></details>
+    </section>
+    <section class="sec"><div class="chips"><a class="btn pri" href="#/compare/${m.cd}">이 영화를 비교에 담기</a><a class="btn" href="#/">홈으로</a></div></section>
+  </div>`;
+}
+function mountMovie(cd) {
+  const m = DATA.movies[cd]; if (!m) return;
+  const [d0, d1] = dRange(m), S = m.series;
+  const xs = []; for (let d = d0; d <= d1; d++) xs.push(d);
+  const dateOf = new Map(S.d.map((d, i) => [d, S.date[i]]));
+  const axisX = { ...AX, type: "category", data: xs, name: m.open ? "개봉 후 일수" : "첫 등장 후 일수", nameLocation: "middle", nameGap: 30, axisLabel: { color: MUTE, interval: (i) => xs[i] % 7 === 0 }, splitLine: { show: false } };
+  const weeks = []; for (let d = Math.ceil(d0 / 7) * 7; d <= d1; d += 7) if (d > 0) weeks.push({ xAxis: String(d), label: { formatter: (Math.floor(d / 7) + 1) + "주차", color: MUTE, position: "insideEndTop" } });
+  const tip = (unit) => ({ ...TIP, trigger: "axis", formatter: ps => { const p = ps[0]; if (p.value == null) return ""; return `${esc(dot(dateOf.get(+p.name)) || "")} · 개봉 후 ${p.name}일<br><b>${N(p.value)}${unit}</b>${S.rank[S.d.indexOf(+p.name)] ? ` · ${S.rank[S.d.indexOf(+p.name)]}위` : ""}`; } });
+  const base = { grid: { left: 62, right: 24, top: 28, bottom: 48 }, xAxis: axisX };
+  const ser = (key, color, extra = {}) => ({ type: "line", data: fill(m, key, d0, d1).map(p => p[1]), showSymbol: false, symbolSize: 7, lineStyle: { width: 3, color, shadowBlur: 14, shadowColor: color }, itemStyle: { color }, connectNulls: false, ...extra });
+  const pt = (key) => ({ showSymbol: false, emphasis: { focus: "series" } });
+  mk($("#c-daily"), { ...base, tooltip: tip("명"), yAxis: { ...AX, type: "value", axisLabel: { color: MUTE, formatter: v => man(v) } },
+    series: [{ ...ser("audi", "#7BE6F0"), areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: "rgba(123,230,240,.35)" }, { offset: 1, color: "rgba(123,230,240,0)" }]) },
+      showSymbol: true, symbolSize: 5, markLine: { silent: true, symbol: "none", lineStyle: { color: "rgba(255,255,255,.3)", type: "dashed" }, data: weeks } }] });
+  mk($("#c-acc"), { ...base, tooltip: tip("명"), yAxis: { ...AX, type: "value", axisLabel: { color: MUTE, formatter: v => man(v) } },
+    series: [{ ...ser("acc", "#F2C879"), connectNulls: true, showSymbol: false }] });
+  const wl = m.w.map(w => w.n + "주차");
+  mk($("#c-week"), { grid: { left: 62, right: 12, top: 34, bottom: 34 }, tooltip: { ...TIP, trigger: "axis", formatter: ps => `${ps[0].name}<br><b>${N(ps[0].value)}명</b>${m.w[ps[0].dataIndex].complete ? "" : `<br><span style="color:#A09DB8">${m.w[ps[0].dataIndex].days}일만 합산</span>`}` },
+    xAxis: { ...AX, type: "category", data: wl, splitLine: { show: false } }, yAxis: { ...AX, type: "value", axisLabel: { color: MUTE, formatter: v => man(v) } },
+    series: [{ type: "bar", barMaxWidth: 46, data: m.w.map(w => ({ value: w.audi, itemStyle: { color: "#7BE6F0", opacity: w.complete ? 1 : .35, borderRadius: [5, 5, 0, 0] } })),
+      label: { show: true, position: "top", color: INK, fontWeight: 700, formatter: p => { const c = m.weekChange[p.dataIndex]; return c == null ? "" : (c >= 0 ? "▲ +" : "▼ ") + Math.round(c * 100) + "%"; } } }] });
+  mk($("#c-per"), { ...base, tooltip: tip("명"), yAxis: { ...AX, type: "value", name: "명", nameGap: 10 }, series: [ser("perShow", "#F2C879", { showSymbol: true, symbolSize: 5 })] });
+  mk($("#c-share"), { ...base, tooltip: { ...tip(""), formatter: ps => { const p = ps[0]; return p.value == null ? "" : `개봉 후 ${p.name}일<br><b>${(p.value * 100).toFixed(1)}%</b>`; } }, yAxis: { ...AX, type: "value", axisLabel: { color: MUTE, formatter: v => (v * 100).toFixed(0) + "%" } },
+    series: [ser("share", "#E58AB8", { showSymbol: true, symbolSize: 5 })] });
+  mountTrailer(m);
+  wireSearch();
+}
+function mountTrailer(m) {
+  const note = $("#trailer-note"), box = $("#trailer"); if (!note) return;
+  const q = encodeURIComponent(m.nm + " 예고편");
+  const none = why => { note.innerHTML = `${why} <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube에서 직접 검색하기</a>`; };
+  (window.__T = window.__T || fetch("api/trailers.json").then(r => r.json()).catch(() => ({}))).then(T => T[m.cd] || { key: null }).then(t => {
+    if (!$("#trailer")) return;
+    if (!t.key) return none(t.error ? "예고편을 가져오지 못했어요." : "제목과 개봉연도가 모두 맞는 예고편을 찾지 못했어요.");
+    note.textContent = `TMDB에 등록된 예고편이에요${t.lang === "en" ? " (한국어판이 없어 영어판이에요)" : ""}. 누르면 YouTube 영상이 재생돼요.`;
+    box.innerHTML = `<div class="trailer"><button type="button" aria-label="${esc(m.nm)} 예고편 재생" style="background-image:url(https://i.ytimg.com/vi/${t.key}/hqdefault.jpg)"><i></i></button></div>`;
+    box.querySelector("button").onclick = () => { box.querySelector(".trailer").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${t.key}?autoplay=1&rel=0" title="${esc(m.nm)} 예고편" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; };
+  }).catch(() => none("예고편을 가져오지 못했어요."));
+}
+
+/* ============ 영화 찾기 입력 ============ */
+function picker(mode, current) {
+  const opts = ML.slice().sort(byAcc).map(m => `<option value="${esc(m.nm)} (${dot(m.open)})"></option>`).join("");
+  return `<span class="picker"><label class="sr" for="q-${mode}">영화 검색</label><input id="q-${mode}" data-picker="${mode}" list="dl-${mode}" placeholder="영화 제목 검색" autocomplete="off" value="${esc(current || "")}"><datalist id="dl-${mode}">${opts}</datalist></span>`;
+}
+function findByLabel(v) {
+  const i = v.lastIndexOf(" ("); const nm = i > 0 ? v.slice(0, i) : v, od = i > 0 ? v.slice(i + 2, -1).replace(/\./g, "-") : null;
+  return ML.find(m => m.nm === nm && (!od || m.open === od)) || ML.find(m => m.nm === v);
+}
+function wireSearch() {
+  document.querySelectorAll("[data-picker]").forEach(inp => inp.addEventListener("change", () => {
+    const m = findByLabel(inp.value.trim()); if (!m) return;
+    if (inp.dataset.picker === "movie") location.hash = "#/movie/" + m.cd;
+    else addCompare(m.cd);
+  }));
+}
+
+/* ============ 화면: 영화 비교 ============ */
+let cmpIds = [], cmpMode = "audi";
+function addCompare(cd) {
+  if (cmpIds.includes(cd)) return;
+  if (cmpIds.length >= 3) { alert("최대 3편까지 비교할 수 있어요. 하나를 빼고 추가해 주세요."); return; }
+  const m = DATA.movies[cd]; if (!m || !cmpOK(m)) { alert("개봉 첫 주 데이터가 없는 영화는 비교할 수 없어요."); return; }
+  location.hash = "#/compare/" + [...cmpIds, cd].join(",");
+}
+const MODES = {
+  audi: { label: "일별 관객", unit: "명", key: "audi", fmt: v => N(v) + "명", axis: v => man(v) },
+  idx: { label: "첫 주 평균 = 100", unit: "", key: "audi", fmt: v => v.toFixed(0), axis: v => v },
+  acc: { label: "누적 관객", unit: "명", key: "acc", fmt: v => N(v) + "명", axis: v => man(v) },
+  per: { label: "상영 1회당 관객", unit: "명", key: "perShow", fmt: v => v.toFixed(1) + "명", axis: v => v },
+  share: { label: "스크린 집중도", unit: "", key: "share", fmt: v => (v * 100).toFixed(1) + "%", axis: v => (v * 100).toFixed(0) + "%" }
+};
+function viewCompare(ids) {
+  cmpIds = (ids || "").split(",").filter(c => DATA.movies[c] && cmpOK(DATA.movies[c])).slice(0, 3);
+  if (!cmpIds.length) { const p = presetTypes() || ML.filter(cmpOK).sort(byAcc).slice(0, 3).map(m => m.cd); cmpIds = p; history.replaceState(null, "", "#/compare/" + p.join(",")); }
+  const ms = cmpIds.map(c => DATA.movies[c]);
+  const latest = DATA.latest.top10.map(t => t.cd).filter(c => DATA.movies[c] && cmpOK(DATA.movies[c])).slice(0, 3);
+  const rows = [
+    ["개봉일", m => dot(m.open), null],
+    ["흥행 유형", m => badge(m.type), null],
+    ["1주차 관객", m => m.w1 == null ? NA : N(m.w1) + "명", m => m.w1],
+    ["2주차 유지율", m => pct(m.ret2), m => m.ret2],
+    ["3주차 ÷ 2주차", m => pct(m.ret3), m => m.ret3],
+    ["누적 관객", m => man(stats(m).acc) + "명" + (m.stillIn ? "" : "*"), m => stats(m).acc],
+    ["상영 1회당 관객", m => stats(m).perShow == null ? NA : stats(m).perShow.toFixed(1) + "명", m => stats(m).perShow],
+    ["스크린 집중도 (평균)", m => pct(stats(m).share, 1), null],
+    ["TOP10 체류", m => m.topDays + "일", m => m.topDays]
+  ];
+  const sentences = [];
+  const a = ms[0];
+  ms.slice(1).forEach(b => {
+    if (a.ret2 != null && b.ret2 != null) { const diff = (a.ret2 - b.ret2) * 100; sentences.push(`<b>${esc(a.nm)}</b>의 2주차 유지율은 ${pct(a.ret2)}로, <b>${esc(b.nm)}</b>(${pct(b.ret2)})보다 ${Math.abs(diff).toFixed(0)}%p ${diff >= 0 ? "높아요" : "낮아요"}.`); }
+    const sa = stats(a).perShow, sb = stats(b).perShow;
+    if (sa && sb) sentences.push(`TOP10에 머문 동안 상영 1회당 관객은 ${esc(a.nm)} ${sa.toFixed(1)}명, ${esc(b.nm)} ${sb.toFixed(1)}명이에요.`);
+  });
+  return `
+  <div class="wrap">
+    <section class="sec">
+      <div class="sec-head"><h2>${ico("compare", 44)}영화 비교</h2><p>2~3편을 개봉일에 맞춰 놓고 흥행 곡선의 모양을 비교해요. 영화를 더하거나 빼면 바로 바뀌어요.</p></div>
+      <div class="slots" aria-label="비교 중인 영화">${ms.map((m, i) => `<div class="slot"><svg viewBox="0 0 18 18" aria-hidden="true">${[`<circle cx="9" cy="9" r="6" fill="${SERIES[i]}"/>`, `<rect x="3" y="3" width="12" height="12" fill="${SERIES[i]}"/>`, `<path d="M9 2 L16 15 L2 15 Z" fill="${SERIES[i]}"/>`][i]}</svg><b>${esc(m.nm)}</b>${badge(m.type)}<button type="button" data-rm="${m.cd}" aria-label="${esc(m.nm)} 빼기">×</button></div>`).join("")}
+        ${ms.length < 3 ? picker("compare") : ""}</div>
+      <div class="chips" style="margin-bottom:6px"><span class="muted small" style="align-self:center">빠른 선택</span>
+        ${presetTypes() ? `<a class="chip" href="#/compare/${presetTypes().join(",")}">세 유형 대표작</a>` : ""}
+        ${latest.length >= 2 ? `<a class="chip" href="#/compare/${latest.join(",")}">오늘 TOP 영화들</a>` : ""}</div>
+      <div class="chips" role="group" aria-label="비교 지표" style="margin:18px 0 8px">${Object.entries(MODES).map(([k, v]) => `<button class="chip" type="button" data-mode="${k}" aria-pressed="${k === cmpMode}">${v.label}</button>`).join("")}</div>
+      <div class="chart tall" id="c-cmp" role="img" aria-label="영화 비교 곡선"></div>
+      <p class="muted small" id="cmp-note"></p>
+    </section>
+    <section class="sec" style="padding-top:20px">
+      <div class="sec-head"><h2>숫자로 비교</h2><p>▲ 표시는 그 줄에서 가장 높은 값이에요.</p></div>
+      <div class="tablewrap"><table><thead><tr><th></th>${ms.map((m, i) => `<th style="color:var(--ink);font-size:14px"><i style="display:inline-block;width:10px;height:10px;border-radius:${i === 0 ? "50%" : i === 1 ? "2px" : "0"};background:${SERIES[i]};margin-right:7px"></i>${esc(m.nm)}</th>`).join("")}</tr></thead><tbody>
+        ${rows.map(([lab, f, v]) => { let best = -1; if (v) { const vals = ms.map(v); const mx = Math.max(...vals.filter(x => x != null)); if (isFinite(mx) && vals.filter(x => x === mx).length === 1) best = vals.indexOf(mx); } return `<tr><td>${lab}</td>${ms.map((m, i) => `<td class="${i === best ? "best" : ""}">${f(m)}</td>`).join("")}</tr>`; }).join("")}
+      </tbody></table></div>
+      ${ms.some(m => !m.stillIn) ? `<p class="muted small">* TOP10에서 빠진 영화는 마지막으로 TOP10에 있던 날까지의 누적 관객이에요.</p>` : ""}
+      ${sentences.length ? `<ul class="sentences">${sentences.map(s => `<li>${s}</li>`).join("")}</ul>` : ""}
+    </section>
+  </div>`;
+}
+function mountCompare() {
+  const ms = cmpIds.map(c => DATA.movies[c]), md = MODES[cmpMode];
+  const dmax = Math.min(150, Math.max(...ms.map(m => Math.max(...m.series.d))));
+  const skipped = [];
+  const series = ms.map((m, i) => {
+    let data = fill(m, md.key, 0, dmax);
+    if (cmpMode === "idx") {
+      if (m.w1 == null) { skipped.push(m.nm); return null; }
+      const base = m.w1 / 7; data = data.map(p => [p[0], p[1] == null ? null : p[1] / base * 100]);
+    }
+    const last = [...data].reverse().find(p => p[1] != null);
+    return { name: m.nm, type: "line", data, showSymbol: true, symbol: SYMBOLS[i], symbolSize: 6, connectNulls: cmpMode === "acc", color: SERIES[i], lineStyle: { width: 3, color: SERIES[i], shadowBlur: 12, shadowColor: SERIES[i] }, itemStyle: { color: SERIES[i] },
+      emphasis: { focus: "series" } };
+  }).filter(Boolean);
+  mk($("#c-cmp"), { grid: { left: 64, right: 28, top: 44, bottom: 52 },
+    legend: { top: 0, textStyle: { color: INK }, itemWidth: 22, selectedMode: true },
+    tooltip: { ...TIP, trigger: "axis", formatter: ps => { const rows = ps.filter(p => p.value[1] != null).map(p => `${p.marker}${esc(p.seriesName)} <b>${md.fmt(p.value[1])}</b>`); return rows.length ? `개봉 후 ${ps[0].value[0]}일<br>${rows.join("<br>")}` : ""; } },
+    xAxis: { ...AX, type: "value", min: 0, max: dmax, interval: 7, name: "개봉 후 일수 (0 = 개봉일)", nameLocation: "middle", nameGap: 32, splitLine: { show: true, lineStyle: { color: "rgba(255,255,255,.05)" } } },
+    yAxis: { ...AX, type: "value", axisLabel: { color: MUTE, formatter: md.axis } }, series });
+  const n = [];
+  if (cmpMode === "idx") { n.push("각 영화의 개봉 첫 7일 평균 관객을 100으로 놓았어요. 모양(얼마나 빨리 식는지)만 비교하기 좋아요."); if (skipped.length) n.push(`${skipped.join(", ")}은 첫 주가 모두 TOP10 안에 있지 않아 지수로 바꾸지 못했어요.`); }
+  else if (cmpMode === "acc") n.push("TOP10에서 빠진 뒤의 누적 관객은 알 수 없어, 마지막으로 TOP10에 있던 날에서 선이 끝나요.");
+  else n.push("TOP10 밖으로 나간 날은 값이 없어 선이 끊겨요. 선이 끝났다고 해서 상영이 끝난 것은 아니에요.");
+  $("#cmp-note").textContent = n.join(" ");
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { cmpMode = b.dataset.mode; document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", x === b)); charts.forEach(c => c.dispose()); charts = []; mountCompare(); });
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const rest = cmpIds.filter(c => c !== b.dataset.rm); location.hash = "#/compare/" + rest.join(","); });
+  wireSearch();
+}
+
+/* ============ 화면: 흥행 요인 ============ */
+let facMetric = "ret2";
+function viewFactors() {
+  const F = DATA.factors;
+  return `<div class="wrap">
+    <section class="sec">
+      <div class="sec-head"><h2>${ico("factors", 44)}흥행 요인</h2><p>장르, 개봉 시기, 관람등급, 스크린 수와 관객 수가 어떤 관계인지 살펴봐요. 1·2주차가 모두 TOP10에 있어 유형을 분류한 ${F.n}편이 대상이에요.</p></div>
+      <div class="notice"><b>읽는 법</b> 아래는 '함께 움직이는 경향'이에요. "이 장르라서 입소문이 났다", "스크린이 많아서 흥행했다"처럼 원인을 말하려면 다른 자료가 더 필요해요. 인기가 많아서 스크린이 늘어났을 수도 있어요. 표본이 3편 미만인 장르·등급은 뺐고, 개봉 월은 편수(n)가 적은 달도 있어 함께 표시했어요. 편수가 적을수록 평균이 크게 흔들려요.</div>
+      <div class="chips" role="group" aria-label="보는 지표"><span class="muted small" style="align-self:center">보는 지표</span>
+        <button class="chip" type="button" data-fm="ret2" aria-pressed="${facMetric === "ret2"}">2주차 유지율 (평균)</button>
+        <button class="chip" type="button" data-fm="w1" aria-pressed="${facMetric === "w1"}">1주차 관객 (중앙값)</button></div>
+    </section>
+    <section class="sec"><div class="sec-head"><h2>장르</h2><p>영화의 첫 번째 장르 기준이에요.</p></div><div class="chart tall" id="c-genre" role="img" aria-label="장르별 지표"></div></section>
+    <section class="sec"><div class="grid2">
+      <div><div class="sec-head"><h2>개봉 월</h2></div><div class="chart" id="c-month" role="img" aria-label="개봉 월별 지표"></div></div>
+      <div><div class="sec-head"><h2>관람등급</h2></div><div class="chart" id="c-grade" role="img" aria-label="관람등급별 지표"></div></div>
+    </div></section>
+    <section class="sec"><div class="sec-head"><h2>상영 횟수와 관객 수</h2><p>TOP10에 오른 모든 영화·날짜(${N(F.scatter.length)}개)를 점으로 찍었어요. 두 축 모두 로그 눈금이에요.</p></div>
+      <div class="grid2"><div><div class="chart tall" id="c-sc1" role="img" aria-label="상영 횟수와 관객 수"></div>
+        <p>상영 횟수가 많은 날일수록 관객도 많은 경향이 강해요 <span class="muted">(로그 값 상관계수 ${F.rAudi.toFixed(2)})</span>. 다만 많이 틀어 줘서 관객이 늘었는지, 관객이 많아서 더 틀어 준 것인지는 이 점들만으로는 구분할 수 없어요.</p></div>
+      <div><div class="chart tall" id="c-sc2" role="img" aria-label="상영 횟수와 상영 1회당 관객"></div>
+        <p>상영 횟수가 늘어도 상영 1회당 관객은 ${F.rPer > 0.15 ? "함께 늘어나는" : F.rPer < -0.15 ? "오히려 줄어드는" : "뚜렷하게 달라지지 않는"} 경향이에요 <span class="muted">(상관계수 ${F.rPer.toFixed(2)})</span>. 점이 넓게 퍼져 있어 한 줄로 요약하기는 어려워요. 그래서 순위만 보지 않고 상영당 관객을 같이 봐요.</p></div></div>
+    </section>
+  </div>`;
+}
+function mountFactors() {
+  const F = DATA.factors, key = facMetric;
+  const val = g => key === "ret2" ? g.ret2 : g.w1;
+  const fmt = v => key === "ret2" ? pct(v) : man(v) + "명";
+  const bar = (el, groups, nameFn, horizontal) => {
+    const names = groups.map(nameFn);
+    const cat = { ...AX, type: "category", data: names, splitLine: { show: false }, inverse: horizontal, axisLabel: { color: INK } };
+    const valAx = { ...AX, type: "value", axisLabel: { color: MUTE, formatter: v => key === "ret2" ? (v * 100) + "%" : man(v) } };
+    mk(el, { grid: horizontal ? { left: 96, right: 70, top: 10, bottom: 24 } : { left: 56, right: 12, top: 28, bottom: 34 },
+      tooltip: { ...TIP, trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const g = groups[ps[0].dataIndex]; return `<b>${esc(nameFn(g).replace("\n", " "))}</b> · ${g.n}편<br>2주차 유지율 평균 ${pct(g.ret2)}<br>1주차 관객 중앙값 ${man(g.w1)}명<br>초반 집중 ${g.early} · 장기 ${g.long} · 입소문 ${g.viral}`; } },
+      xAxis: horizontal ? valAx : cat, yAxis: horizontal ? cat : valAx,
+      series: [{ type: "bar", barMaxWidth: 26, data: groups.map(val), itemStyle: { color: "#7BE6F0", borderRadius: horizontal ? [0, 5, 5, 0] : [5, 5, 0, 0] },
+        label: { show: true, position: horizontal ? "right" : "top", color: INK, formatter: p => fmt(p.value) } }] });
+  };
+  bar($("#c-genre"), F.genre, g => `${g.key} (${g.n})`, true);
+  bar($("#c-month"), F.month, g => `${g.key}월\n(n=${g.n})`, false);
+  bar($("#c-grade"), F.grade, g => g.key.replace("관람가", "").replace("이상", "세+") + `\n(n=${g.n})`, false);
+  const sc = (el, yIdx, yName) => mk(el, { grid: { left: 70, right: 34, top: 40, bottom: 48 },
+    tooltip: { ...TIP, formatter: p => `상영 ${N(p.value[0])}회<br>관객 ${N(p.value[1])}명<br>상영당 ${p.value[2]}명` },
+    xAxis: { ...AX, type: "log", name: "하루 상영 횟수", nameLocation: "middle", nameGap: 30, min: 10, splitLine: { show: true, lineStyle: { color: "rgba(255,255,255,.05)" } } },
+    yAxis: { ...AX, type: "log", name: yName, min: yIdx === 1 ? 100 : 1 },
+    series: [{ type: "scatter", large: true, symbolSize: 5, data: F.scatter.map(p => [p[0], p[yIdx], p[2]]), itemStyle: { color: "#7BE6F0", opacity: .45 } }] });
+  sc($("#c-sc1"), 1, "하루 관객(명)");
+  sc($("#c-sc2"), 2, "상영 1회당 관객(명)");
+  document.querySelectorAll("[data-fm]").forEach(b => b.onclick = () => { facMetric = b.dataset.fm; render(); });
+}
+
+
+
+/* ============ 화면: 박스오피스(최근 7일) ============ */
+let BO = null, boSel = null, boCharts = false, boReq = null;
+const boWD = ["일", "월", "화", "수", "목", "금", "토"];
+const boP = t => ({ y: +t.slice(0, 4), m: +t.slice(4, 6), d: +t.slice(6, 8) });
+const boWday = t => { const p = boP(t); return boWD[new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()]; };
+const boLabel = t => { const p = boP(t); return `${p.m}.${String(p.d).padStart(2, "0")}`; };
+const boFull = t => { const p = boP(t); return `${p.y}.${String(p.m).padStart(2, "0")}.${String(p.d).padStart(2, "0")}`; };
+const boWon = v => v >= 1e8 ? (v / 1e8).toFixed(2) + "억원" : v >= 1e4 ? N(v / 1e4) + "만원" : N(v) + "원";
+const boChange = m => m.isNew ? `<small class="bo-new">NEW</small>` : m.inten > 0 ? `<small class="bo-up">▲ ${m.inten}</small>` : m.inten < 0 ? `<small class="bo-down">▼ ${-m.inten}</small>` : `<small class="bo-same">–</small>`;
+function viewBoxoffice() {
+  return `<div class="wrap"><section class="sec">
+    <div class="sec-head"><h2>${ico("early", 44)}최근 7일 박스오피스</h2><p id="bo-range">영화진흥위원회(KOBIS) 일별 박스오피스 TOP 10을 불러오는 중이에요…</p></div>
+    <div class="bo-days" id="bo-days" role="group" aria-label="날짜 선택"></div>
+    <div id="bo-main"></div>
+  </section></div>`;
+}
+function boList() { return (BO && BO.days[boSel]) || []; }
+function boDraw() {
+  const list = boList(); if (!boCharts || !list.length || !$("#bo-audi")) return;
+  const totA = list.reduce((s, m) => s + m.audi, 0), totS = list.reduce((s, m) => s + m.sales, 0);
+  const h = { textStyle: { color: "#8FA9AD" }, gridlines: { color: "#16303a" }, minorGridlines: { color: "#0f2229" }, baselineColor: "#3a6670", minValue: 0 };
+  const base = (title, colors, extra = {}) => ({ title, titleTextStyle: { color: "#E4F1F2", fontName: "Pretendard Variable", fontSize: 15, bold: true }, backgroundColor: "transparent", colors,
+    legend: { position: "none", textStyle: { color: "#8FA9AD" } }, fontName: "Pretendard Variable", chartArea: { left: 190, right: 40, top: 40, bottom: 34 },
+    height: 46 * list.length + 80, bar: { groupWidth: "62%" }, hAxis: h, vAxis: { textStyle: { color: "#E4F1F2", fontSize: 12 } },
+    tooltip: { textStyle: { color: "#111" } }, animation: { startup: true, duration: 500, easing: "out" }, ...extra });
+  const names = list.map(m => `${m.rank}. ${m.title.length > 14 ? m.title.slice(0, 13) + "…" : m.title}`);
+  const t = (cols, rows) => { const d = new google.visualization.DataTable(); cols.forEach(c => d.addColumn(c[0], c[1])); d.addRows(rows); return d; };
+  new google.visualization.BarChart($("#bo-audi")).draw(t([["string", "영화"], ["number", "관객 수(명)"]], list.map((m, i) => [names[i], m.audi])), base("관객 수 (명)", ["#7BE6F0"], { hAxis: { ...h, format: "short" } }));
+  new google.visualization.BarChart($("#bo-sales")).draw(t([["string", "영화"], ["number", "매출액(억원)"]], list.map((m, i) => [names[i], +(m.sales / 1e8).toFixed(3)])), base("매출액 (억원)", ["#F2C879"], { hAxis: { ...h, format: "#,##0.0" } }));
+  new google.visualization.BarChart($("#bo-share")).draw(t([["string", "영화"], ["number", "관객 점유율(%)"], ["number", "매출액 점유율(%)"]], list.map((m, i) => [names[i], +(m.audi / totA * 100).toFixed(1), +(m.sales / totS * 100).toFixed(1)])),
+    base("관객 점유율 vs 매출액 점유율 (TOP 10 합계 = 100%)", ["#7BE6F0", "#F2C879"], { legend: { position: "top", textStyle: { color: "#E4F1F2" } }, height: 60 * list.length + 90, chartArea: { left: 190, right: 40, top: 70, bottom: 34 }, bar: { groupWidth: "75%" }, hAxis: { ...h, format: "#'%'" } }));
+}
+function boShow() {
+  const list = boList(), main = $("#bo-main"); if (!main) return;
+  document.querySelectorAll(".bo-day").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === boSel));
+  if (!list.length) { main.innerHTML = `<p class="empty">${boFull(boSel)}의 박스오피스 데이터가 아직 없어요.</p>`; return; }
+  const totA = list.reduce((s, m) => s + m.audi, 0), totS = list.reduce((s, m) => s + m.sales, 0);
+  const top = list.map(m => ({ m, g: m.sales / totS * 100 - m.audi / totA * 100 })).sort((a, b) => b.g - a.g)[0];
+  main.innerHTML = `
+    <div class="bo-totals"><div><b>${N(totA)}명</b><span>${boFull(boSel)} (${boWday(boSel)}) TOP 10 관객 합계</span></div><div><b>${boWon(totS)}</b><span>TOP 10 매출액 합계</span></div></div>
+    <div class="bo-tablewrap"><table class="bo-table">
+      <thead><tr><th>순위</th><th></th><th>영화</th><th>관객 수</th><th>누적 관객 수</th><th>매출액</th></tr></thead>
+      <tbody>${list.map(m => `<tr>
+        <td class="rk">${m.rank}${boChange(m)}</td>
+        <td class="po">${m.poster ? `<img class="bo-poster" src="${esc(m.poster)}" alt="${esc(m.title)} 포스터" loading="lazy" width="44" height="64">` : `<span class="bo-noposter" aria-label="포스터 없음">포스터<br>없음</span>`}</td>
+        <td class="tt"><b>${DATA.movies[m.cd] ? `<a href="#/movie/${esc(m.cd)}">${esc(m.title)}</a>` : esc(m.title)}</b><span>개봉 ${esc(m.open || NA)}</span></td>
+        <td><b>${N(m.audi)}명</b></td><td><b>${N(m.audiAcc)}명</b></td><td><b title="${N(m.sales)}원">${boWon(m.sales)}</b></td></tr>`).join("")}</tbody>
+    </table></div>
+    <div class="sec-head" style="margin-top:44px"><h2>관객 수와 매출액 비교</h2><p>같은 순서로 놓은 두 막대와, 둘의 TOP 10 합계 대비 점유율을 나란히 비교해요.</p></div>
+    <div class="bo-charts"><div id="bo-audi" role="img" aria-label="영화별 관객 수"></div><div id="bo-sales" role="img" aria-label="영화별 매출액"></div>
+      <div class="full"><div id="bo-share" role="img" aria-label="관객 점유율과 매출액 점유율 비교"></div>
+      <div class="notice">${esc(top.m.title)}은(는) 매출액 점유율(${(top.m.sales / totS * 100).toFixed(1)}%)이 관객 점유율(${(top.m.audi / totA * 100).toFixed(1)}%)보다 ${top.g.toFixed(1)}%p 높아요. 이유(상영관 종류, 요금 등)는 이 데이터만으로는 알 수 없어요.</div></div></div>
+    <p class="muted small" style="margin-top:22px">포스터는 TMDB에서 영화 제목과 개봉연도가 모두 일치할 때만 보여요. 일치하지 않으면 '포스터 없음'으로 두었어요. KOBIS는 전날 집계까지만 제공해요. 이 배포본은 ${boFull(BO.dates[BO.dates.length - 1])}까지의 데이터를 미리 저장한 것이라 날짜가 자동으로 바뀌지 않아요.</p>`;
+  boDraw();
+}
+function mountBoxoffice(arg) {
+  if (!window.__gcLoad) { window.__gcLoad = true; google.charts.load("current", { packages: ["corechart"] }); google.charts.setOnLoadCallback(() => { boCharts = true; boDraw(); }); }
+  const go = () => {
+    if (!$("#bo-days")) return;
+    $("#bo-range").textContent = `영화진흥위원회(KOBIS) 일별 박스오피스 TOP 10 · ${boFull(BO.dates[0])} ~ ${boFull(BO.dates[BO.dates.length - 1])}`;
+    $("#bo-days").innerHTML = BO.dates.map(t => `<button type="button" class="bo-day" data-t="${t}" aria-pressed="false">${boLabel(t)}<small>${boWday(t)}요일</small></button>`).join("");
+    $("#bo-days").onclick = e => { const b = e.target.closest(".bo-day"); if (b && b.dataset.t !== boSel) { boSel = b.dataset.t; history.replaceState(null, "", "#/boxoffice/" + boSel); boShow(); } };
+    boSel = BO.dates.includes(arg) ? arg : BO.dates[BO.dates.length - 1];
+    boShow();
+  };
+  if (BO) return go();
+  boReq = boReq || fetch("api/boxoffice.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { BO = d; }).finally(() => { boReq = null; });
+  boReq.then(go).catch(() => { const m = $("#bo-main"); if (m) m.innerHTML = `<p class="empty">박스오피스 데이터를 가져오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>`; });
+}
+addEventListener("resize", () => boDraw());
+document.addEventListener("pointermove", e => { const b = e.target.closest && e.target.closest(".cbtn"); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty("--mx", (e.clientX - r.left) + "px"); b.style.setProperty("--my", (e.clientY - r.top) + "px"); });
+
+/* 쇼룸 동작: 방향키, 버튼, 스와이프, 클릭으로 넘긴다 */
+let roomIdx = 0;
+function mountRoom() {
+  const stage = $("#stage"); if (!stage) return;
+  const T = DATA.latest.top10, n = T.length, slides = [...stage.querySelectorAll(".slide")];
+  const set = (i) => {
+    roomIdx = (i + n) % n;
+    slides.forEach((el, k) => {
+      let d = k - roomIdx; if (d > n / 2) d -= n; if (d < -n / 2) d += n;
+      el.style.setProperty("--d", d); el.style.setProperty("--ad", Math.abs(d));
+      el.classList.toggle("on", d === 0); el.classList.toggle("far", Math.abs(d) > 2);
+      el.querySelector(".p").tabIndex = d === 0 ? 0 : -1;
+    });
+    const t = T[roomIdx], gap = t.rank - t.perShowRank;
+    $("#now").innerHTML = `<div><div class="no">${String(t.rank).padStart(2, "0")} / ${String(n).padStart(2, "0")}</div><h2><a href="#/movie/${t.cd}">${esc(t.nm)}</a></h2></div>
+      <div class="facts"><span>하루 <b>${N(t.audi)}명</b></span><span>누적 <b>${man(t.acc)}명</b></span><span>상영 1회당 <b>${t.perShow.toFixed(1)}명</b> (${t.perShowRank}위)</span><span>스크린 집중도 <b>${pct(t.share, 1)}</b></span>${t.type ? badge(t.type) : `<span class="badge" style="color:var(--dim)">판정 보류</span>`}</div>
+      <div class="legend-ring" aria-hidden="true">받침대 링 색 = 흥행 유형 ${["early", "viral", "long"].map(k => `<span><i style="color:${TYPE[k].c}"></i>${TYPE[k].nm.replace(" ", "")}</span>`).join("")}</div>`;
+  };
+  slides.forEach((el, k) => el.querySelector(".p").addEventListener("click", () => { if (k === roomIdx) location.hash = "#/movie/" + T[k].cd; else set(k); }));
+  stage.querySelector(".prev").onclick = () => set(roomIdx - 1);
+  stage.querySelector(".next").onclick = () => set(roomIdx + 1);
+  stage.addEventListener("keydown", e => { if (e.key === "ArrowLeft") { set(roomIdx - 1); e.preventDefault(); } if (e.key === "ArrowRight") { set(roomIdx + 1); e.preventDefault(); } });
+  let x0 = null;
+  stage.addEventListener("pointerdown", e => { x0 = e.clientX; });
+  stage.addEventListener("pointerup", e => { if (x0 != null && Math.abs(e.clientX - x0) > 50) set(roomIdx + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+  set(roomIdx);
+}
+function moveDot() {
+  const dot = $(".nav-dot"), a = $(".ruler a.on");
+  if (!dot) return; dot.style.opacity = a ? 1 : 0;
+  if (a) dot.style.left = (a.offsetLeft + a.offsetWidth / 2) + "px";
+}
+addEventListener("resize", moveDot); document.fonts && document.fonts.ready.then(moveDot);
+
+/* ============ 라우터 ============ */
+function render() {
+  charts.forEach(c => c.dispose()); charts = [];
+  const view = $("#view"), parts = (location.hash || "#/").replace(/^#\/?/, "").split("/"), page = parts[0] || "home", arg = parts[1];
+  let html, title = "무비랩";
+  if (page === "movie") { html = viewMovie(arg); title = (DATA.movies[arg] ? DATA.movies[arg].nm + " · " : "") + "무비랩"; }
+  else if (page === "compare") { html = viewCompare(arg); title = "영화 비교 · 무비랩"; }
+  else if (page === "factors") { html = viewFactors(); title = "흥행 요인 · 무비랩"; }
+  else if (page === "boxoffice") { html = viewBoxoffice(); title = "최근 7일 박스오피스 · 무비랩"; }
+  else html = viewHome();
+  view.innerHTML = html; document.title = title;
+  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === (page === "home" || !["movie", "compare", "factors", "boxoffice"].includes(page) ? "home" : page)));
+  hydratePosters(view);
+  if (page === "movie") { mountMovie(arg); if (!arg) wireSearch(); }
+  else if (page === "compare") mountCompare();
+  else if (page === "factors") mountFactors();
+  else if (page === "boxoffice") mountBoxoffice(arg);
+  else mountRoom();
+  moveDot();
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", render);
+document.querySelectorAll("[data-nav]").forEach(a => a.insertAdjacentHTML("afterbegin", ico(a.dataset.nav === "boxoffice" ? "early" : a.dataset.nav, 28)));
+if (REDUCE) document.querySelectorAll('.logo img').forEach(i => i.src = "icons/logo.png");
+// 분위기: 별 먼지
+(() => {
+  const at = $(".atmos");
+  for (let i = 0; i < 46; i++) { const s = document.createElement("s"); s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${-Math.random() * 6}s;animation-duration:${4 + Math.random() * 6}s;transform:scale(${0.6 + Math.random() * 1.2})`; at.appendChild(s); }
+})();
+// 커서: 움직인 자리에 빛가루가 피어올라 사라지고, 얇은 렌즈 고리가 늦게 따라온다. 클릭하면 파문이 번진다.
+(() => {
+  if (REDUCE || !matchMedia("(pointer:fine)").matches) return;
+  const cv = document.createElement("canvas"); cv.className = "trail"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+  const lens = document.createElement("div"); lens.className = "lens"; lens.setAttribute("aria-hidden", "true"); document.body.appendChild(lens);
+  const ctx = cv.getContext("2d");
+  const fit = () => { const r = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * r; cv.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
+  fit(); addEventListener("resize", fit);
+  let mx = -99, my = -99, lx = null, ly = null, rx = -99, ry = -99, P = [], W = [], on = false;
+  const stage = () => $("#stage");
+  const kick = () => { if (!on) { on = true; requestAnimationFrame(tick); } };
+  const burst = (x, y, n, sp, life) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (0.4 + Math.random()); P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.15, t: 0, life: life * (0.7 + Math.random() * 0.6), r: 0.8 + Math.random() * 1.8, warm: Math.random() < 0.12 }); } };
+  addEventListener("pointermove", e => {
+    mx = e.clientX; my = e.clientY; lens.classList.add("show");
+    lens.classList.toggle("hot", !!e.target.closest("a,button,input,[data-poster],.chip,summary"));
+    if (lx != null) { const d = Math.hypot(mx - lx, my - ly), n = Math.min(5, Math.ceil(d / 14)); for (let i = 0; i < n; i++) burst(lx + (mx - lx) * (i + 1) / n, ly + (my - ly) * (i + 1) / n, 1, 0.35, 55); }
+    lx = mx; ly = my;
+    const st = stage(); if (st) { const b = st.getBoundingClientRect(); st.style.setProperty("--px", ((mx / innerWidth) - 0.5).toFixed(3)); st.style.setProperty("--py", ((my - b.top) / b.height - 0.5).toFixed(3)); }
+    if (P.length > 160) P.splice(0, P.length - 160);
+    kick();
+  }, { passive: true });
+  addEventListener("pointerdown", e => { burst(e.clientX, e.clientY, 16, 1.7, 46); W.push({ x: e.clientX, y: e.clientY, t: 0 }); kick(); });
+  document.documentElement.addEventListener("mouseleave", () => { lens.classList.remove("show"); lx = null; });
+  function tick() {
+    rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+    lens.style.transform = `translate(${rx}px,${ry}px)`;
+    ctx.clearRect(0, 0, innerWidth, innerHeight); ctx.globalCompositeOperation = "lighter";
+    for (const q of P) {
+      q.t++; q.x += q.vx; q.y += q.vy; q.vx *= 0.985; q.vy -= 0.004;
+      const k = 1 - q.t / q.life; if (k <= 0) continue;
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.6 + k * 0.6), 0, 6.283);
+      ctx.fillStyle = q.warm ? `rgba(255,222,160,${k * 0.9})` : `rgba(150,245,255,${k * 0.9})`;
+      ctx.shadowColor = q.warm ? "#F2C879" : "#7BE6F0"; ctx.shadowBlur = 10; ctx.fill();
+    }
+    P = P.filter(q => q.t < q.life);
+    for (const w of W) { w.t++; const k = w.t / 40; ctx.beginPath(); ctx.arc(w.x, w.y, 6 + k * 46, 0, 6.283); ctx.strokeStyle = `rgba(150,245,255,${(1 - k) * 0.7})`; ctx.lineWidth = 1.5; ctx.shadowBlur = 12; ctx.shadowColor = "#7BE6F0"; ctx.stroke(); }
+    W = W.filter(w => w.t < 40);
+    ctx.shadowBlur = 0;
+    if (P.length || W.length || Math.hypot(mx - rx, my - ry) > 0.5) requestAnimationFrame(tick); else on = false;
+  }
+})();
+
+fetch("api/data.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  DATA = d; ML = Object.values(d.movies);
+  const th = d.meta.thresholds; $("#fLong").textContent = pct(th.long); $("#fViral").textContent = pct(th.viral); $("#fViral2").textContent = pct(th.viral);
+  $("#fRange").textContent = `${dot(d.meta.first)} ~ ${dot(d.meta.last)}`;
+  try { render(); } catch (e) { console.error(e); $("#view").innerHTML = `<div class="wrap"><p class="empty">화면을 그리다 문제가 생겼어요: ${esc(e.message)}</p></div>`; }
+}).catch(() => { $("#view").innerHTML = `<div class="wrap"><p class="empty">데이터를 불러오지 못했어요. 터미널에서 <code>node server.js</code> 로 서버를 켠 뒤 http://localhost:3000 으로 열어 주세요.</p></div>`; });
+</script>
+</body>
+</html>
