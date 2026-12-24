@@ -1,0 +1,11 @@
+{
+  "name": "movie-lab",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "update": "node collect.js && node analyze.js"
+  },
+  "dependencies": {
+    "echarts": "^5.5.1"
+  }
+}
